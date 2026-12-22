@@ -1007,33 +1007,13 @@
       assuredOnly: false,
       sort: "popular",
       wishlistOnly: false,
-      cart: [
-        { productId: 11, variant: "Matte Black", quantity: 1 }
-      ],
+      cart: [],
       savedForLater: [],
-      wishlist: new Set([1, 6, 24]),
+      wishlist: new Set(),
       appliedCoupon: "",
       user: null,
-      usersDb: [
-        { name: "Aarav Patel", email: "demo@shopkart.in", password: "CodeAlpha@123", phone: "9820112233", city: "Mumbai", pincode: "400091" }
-      ],
-      orders: [
-        {
-          orderNumber: "SK-2026-481920",
-          status: "Shipped",
-          paymentMethod: "UPI / GPay",
-          shipping: { name: "Aarav Patel", phone: "9820112233", address: "402 Sea Breeze, Borivali West", city: "Mumbai", pincode: "400091" },
-          subtotal: 19990,
-          discount: 1999,
-          deliveryFee: 0,
-          total: 17991,
-          couponCode: "CODEALPHA10",
-          createdAt: "20 Dec 2026, 04:15 PM",
-          items: [
-            { productId: 12, title: "Apple AirPods Pro (2nd Gen, USB-C MagSafe Charging Case)", variant: "White · USB-C MagSafe", price: 19990, quantity: 1, image: IMG.audio }
-          ]
-        }
-      ],
+      authToken: null,
+      orders: [],
       reviewsByProduct: {
         1: [
           { userName: "Aarav Sharma", rating: 5, title: "Absolute flagship perfection", comment: "Desert Titanium looks stunning in person. Battery easily lasts a full heavy workday and 5x telephoto is razor sharp.", date: "18 Dec 2026" },
@@ -1061,30 +1041,85 @@
       apiCount: 0
     };
 
-    // Persist & hydrate light state safely
+    // Account data is stored server-side. localStorage is only a session/cache layer.
+    let accountSyncTimer = null;
+
+    function apiRequest(path, options = {}) {
+      const headers = { "Accept": "application/json" };
+      if (options.body !== undefined) headers["Content-Type"] = "application/json";
+      if (options.auth !== false && state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
+
+      return fetch("/api" + path, {
+        method: options.method || "GET",
+        headers,
+        credentials: "same-origin",
+        body: options.body === undefined ? undefined : JSON.stringify(options.body)
+      }).then(async (response) => {
+        let payload = {};
+        try { payload = await response.json(); } catch (_) {}
+        if (!response.ok) throw new Error(payload.error || ("Request failed (" + response.status + ")"));
+        return payload;
+      });
+    }
+
     function loadPersistedState() {
       try {
         const raw = localStorage.getItem("shopkart_plus_state_v1");
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.cart)) state.cart = parsed.cart;
-        if (Array.isArray(parsed.wishlist)) state.wishlist = new Set(parsed.wishlist);
-        if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
-        if (parsed.user) state.user = parsed.user;
+        if (typeof parsed.authToken === "string" && parsed.authToken) {
+          state.authToken = parsed.authToken;
+          state.user = parsed.user || null;
+        }
         if (parsed.location) state.location = parsed.location;
-      } catch (_) {}
+      } catch (_) {
+        state.authToken = null;
+        state.user = null;
+      }
+    }
+
+    async function restoreAccountData() {
+      const result = await apiRequest("/account/data");
+      const data = result.data || {};
+      state.cart = Array.isArray(data.cart) ? data.cart : [];
+      state.savedForLater = Array.isArray(data.savedForLater) ? data.savedForLater : [];
+      state.wishlist = new Set(Array.isArray(data.wishlist) ? data.wishlist : []);
+      state.orders = Array.isArray(data.orders) ? data.orders : [];
+      state.appliedCoupon = typeof data.appliedCoupon === "string" ? data.appliedCoupon : "";
+      state.location = data.location || state.location;
+    }
+
+    async function syncAccountDataNow() {
+      if (!state.authToken || !state.user) return;
+      return apiRequest("/account/data", {
+        method: "PUT",
+        body: {
+          cart: state.cart,
+          savedForLater: state.savedForLater,
+          wishlist: Array.from(state.wishlist),
+          appliedCoupon: state.appliedCoupon,
+          location: state.location
+        }
+      });
+    }
+
+    function queueAccountSync() {
+      if (!state.authToken || !state.user) return;
+      clearTimeout(accountSyncTimer);
+      accountSyncTimer = setTimeout(() => {
+        syncAccountDataNow().catch((error) => console.warn("ShopKart account sync failed:", error.message));
+      }, 400);
     }
 
     function savePersistedState() {
       try {
         localStorage.setItem("shopkart_plus_state_v1", JSON.stringify({
-          cart: state.cart,
-          wishlist: Array.from(state.wishlist),
-          orders: state.orders,
+          authToken: state.authToken,
           user: state.user,
           location: state.location
         }));
       } catch (_) {}
+      queueAccountSync();
     }
 
     // ==================== HELPERS ====================
@@ -1589,24 +1624,37 @@
         status.textContent = `✓ Express delivery available to ${pin} by Tomorrow · Open-Box Delivery eligible`;
       });
 
-      document.getElementById("addReviewForm").addEventListener("submit", (e) => {
+      document.getElementById("addReviewForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!state.authToken || !state.user) {
+          showToast("Please sign in to post a review.", "error");
+          openAuthModal("login");
+          return;
+        }
         const rating = Number(document.getElementById("reviewRating").value);
         const title = document.getElementById("reviewTitle").value.trim();
         const comment = document.getElementById("reviewComment").value.trim();
         if (!title || !comment) return;
-        if (!state.reviewsByProduct[p.id]) state.reviewsByProduct[p.id] = [];
-        state.reviewsByProduct[p.id].unshift({
-          userName: state.user ? state.user.name : "Guest Shopper",
-          rating,
-          title,
-          comment,
-          date: "Today"
-        });
-        p.reviewCount += 1;
-        showToast("Thanks! Your review has been posted.", "success");
-        renderProductModalContent(p);
-        renderProductGrid();
+        try {
+          const result = await apiRequest("/products/" + p.id + "/reviews", {
+            method: "POST",
+            body: { rating, title, comment }
+          });
+          if (!state.reviewsByProduct[p.id]) state.reviewsByProduct[p.id] = [];
+          state.reviewsByProduct[p.id].unshift({
+            userName: state.user.name,
+            rating,
+            title,
+            comment,
+            date: new Date().toISOString().slice(0, 10)
+          });
+          p.reviewCount += 1;
+          showToast("Your review has been saved.", "success");
+          renderProductModalContent(p);
+          renderProductGrid();
+        } catch (error) {
+          showToast(error.message || "Could not save your review.", "error");
+        }
       });
     }
 
@@ -1872,6 +1920,11 @@
 
     // ==================== CHECKOUT & ORDER PROCESSING ====================
     function openCheckoutModal() {
+      if (!state.authToken || !state.user) {
+        showToast("Please sign in before checkout.", "error");
+        openAuthModal("login");
+        return;
+      }
       if (state.cart.length === 0) {
         showToast("Add items to your cart before checkout", "error");
         return;
@@ -1914,6 +1967,7 @@
             </div>
 
             <div class="space-y-2.5 pt-2 border-t border-slate-200">
+              <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Demo checkout only — no real payment will be collected.</p>
               <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
                 <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">2</span>
                 Payment Method
@@ -1963,8 +2017,13 @@
       document.getElementById("checkoutModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
 
-      document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+      document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const form = e.currentTarget;
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = "Processing order...";
+
         const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
         const shipping = {
           name: document.getElementById("shipName").value.trim(),
@@ -1973,61 +2032,62 @@
           city: document.getElementById("shipCity").value.trim(),
           pincode: document.getElementById("shipPincode").value.trim()
         };
-        const orderNumber = `SK-2026-${Math.floor(100000 + Math.random() * 900000)}`;
-        const items = state.cart.map((c) => {
-          const p = getProduct(c.productId);
-          return { productId: p.id, title: p.title, variant: c.variant, price: p.price, quantity: c.quantity, image: p.image };
-        });
 
-        const newOrder = {
-          orderNumber,
-          status: "Confirmed",
-          paymentMethod,
-          shipping,
-          subtotal: totals.subtotal,
-          discount: totals.couponDiscount,
-          deliveryFee: totals.deliveryFee,
-          total: totals.total,
-          couponCode: state.appliedCoupon,
-          createdAt: "Just now",
-          items
-        };
+        try {
+          const result = await apiRequest("/orders", {
+            method: "POST",
+            body: {
+              items: state.cart.map((item) => ({
+                productId: item.productId,
+                variant: item.variant,
+                quantity: item.quantity
+              })),
+              shipping,
+              paymentMethod,
+              couponCode: state.appliedCoupon
+            }
+          });
+          const newOrder = result.order;
+          state.orders = Array.isArray(result.orders) ? result.orders : [newOrder, ...state.orders];
+          state.cart = [];
+          state.savedForLater = [];
+          state.appliedCoupon = "";
+          savePersistedState();
+          renderHeaderBadges();
+          renderProductGrid();
+          renderCartDrawer();
 
-        state.orders.unshift(newOrder);
-        state.cart = [];
-        state.appliedCoupon = "";
-        savePersistedState();
-        renderHeaderBadges();
-        renderProductGrid();
-        renderCartDrawer();
-
-        // Show Order Confirmation inside Checkout Modal
-        document.getElementById("checkoutModalBody").innerHTML = `
-          <div class="text-center py-6 space-y-4">
-            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
-              <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+          document.getElementById("checkoutModalBody").innerHTML = `
+            <div class="text-center py-6 space-y-4">
+              <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+              </div>
+              <h4 class="text-2xl font-extrabold text-slate-900">Order Confirmed!</h4>
+              <p class="text-sm text-slate-600 max-w-md mx-auto">
+                Thank you, <strong>${escapeHtml(shipping.name)}</strong>! Your order <strong class="text-blue-700">${escapeHtml(newOrder.orderNumber)}</strong> totaling <strong>${formatINR(newOrder.total)}</strong> has been placed via ${escapeHtml(paymentMethod)}.
+              </p>
+              <p class="text-[11px] text-amber-700">Demo checkout only. No real payment was collected.</p>
+              <div class="inline-block bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-600">
+                Delivering to: <strong>${escapeHtml(shipping.address)}, ${escapeHtml(shipping.city)} - ${escapeHtml(shipping.pincode)}</strong>
+              </div>
+              <div class="flex justify-center gap-3 pt-2">
+                <button type="button" id="viewOrdersAfterCheckout" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">Track My Orders</button>
+                <button type="button" id="continueShoppingAfterCheckout" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">Continue Shopping</button>
+              </div>
             </div>
-            <h4 class="text-2xl font-extrabold text-slate-900">Order Confirmed!</h4>
-            <p class="text-sm text-slate-600 max-w-md mx-auto">
-              Thank you, <strong>${escapeHtml(shipping.name)}</strong>! Your order <strong class="text-blue-700">${orderNumber}</strong> totaling <strong>${formatINR(newOrder.total)}</strong> has been placed via ${escapeHtml(paymentMethod)}.
-            </p>
-            <div class="inline-block bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-600">
-              Delivering to: <strong>${escapeHtml(shipping.address)}, ${escapeHtml(shipping.city)} - ${escapeHtml(shipping.pincode)}</strong>
-            </div>
-            <div class="flex justify-center gap-3 pt-2">
-              <button type="button" id="viewOrdersAfterCheckout" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">Track My Orders</button>
-              <button type="button" id="continueShoppingAfterCheckout" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">Continue Shopping</button>
-            </div>
-          </div>
-        `;
-        lucide.createIcons();
-        showToast(`Order ${orderNumber} placed successfully!`, "success");
-
-        document.getElementById("viewOrdersAfterCheckout").addEventListener("click", () => {
-          closeCheckoutModal();
-          openOrdersModal();
-        });
-        document.getElementById("continueShoppingAfterCheckout").addEventListener("click", closeCheckoutModal);
+          `;
+          lucide.createIcons();
+          showToast("Order " + newOrder.orderNumber + " placed successfully!", "success");
+          document.getElementById("viewOrdersAfterCheckout").addEventListener("click", () => {
+            closeCheckoutModal();
+            openOrdersModal();
+          });
+          document.getElementById("continueShoppingAfterCheckout").addEventListener("click", closeCheckoutModal);
+        } catch (error) {
+          showToast(error.message || "Could not place the order.", "error");
+          submitButton.disabled = false;
+          submitButton.textContent = "Confirm & Place Order";
+        }
       });
     }
 
@@ -2038,6 +2098,10 @@
 
     // ==================== MY ORDERS MODAL ====================
     function openOrdersModal() {
+      if (!state.user || !state.authToken) {
+        openAuthModal("login");
+        return;
+      }
       const body = document.getElementById("ordersModalBody");
       document.getElementById("ordersModalTitle").textContent = state.user ? `${state.user.name}'s Orders (${state.orders.length})` : `My Orders (${state.orders.length})`;
 
@@ -2115,6 +2179,12 @@
       if (logoutBtn) {
         logoutBtn.addEventListener("click", () => {
           state.user = null;
+          state.authToken = null;
+          state.cart = [];
+          state.savedForLater = [];
+          state.wishlist = new Set();
+          state.orders = [];
+          state.appliedCoupon = "";
           savePersistedState();
           renderHeaderBadges();
           closeOrdersModal();
@@ -2122,13 +2192,17 @@
         });
       }
       body.querySelectorAll("[data-cancel-order]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const o = state.orders[Number(btn.dataset.cancelOrder)];
-          if (o) {
-            o.status = "Cancelled";
+        btn.addEventListener("click", async () => {
+          const order = state.orders[Number(btn.dataset.cancelOrder)];
+          if (!order) return;
+          try {
+            const result = await apiRequest("/orders/" + encodeURIComponent(order.id || order.orderNumber) + "/cancel", { method: "PATCH" });
+            state.orders = result.orders || state.orders.map((item) => item.id === order.id ? result.order : item);
             savePersistedState();
-            showToast(`Order ${o.orderNumber} cancelled`);
+            showToast("Order " + order.orderNumber + " cancelled.");
             openOrdersModal();
+          } catch (error) {
+            showToast(error.message || "Could not cancel this order.", "error");
           }
         });
       });
@@ -2448,25 +2522,37 @@
         document.getElementById("loginForm").requestSubmit();
       });
 
-      document.getElementById("loginForm").addEventListener("submit", (e) => {
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = document.getElementById("loginEmail").value.toLowerCase().trim();
-        const pass = document.getElementById("loginPassword").value;
-        const found = state.usersDb.find((u) => u.email === email && u.password === pass);
+        const password = document.getElementById("loginPassword").value;
         const errEl = document.getElementById("authError");
-        if (!found) {
-          errEl.textContent = "Invalid email or password. Try One-Click Demo Login below!";
+        errEl.classList.add("hidden");
+
+        try {
+          const result = await apiRequest("/auth/login", {
+            method: "POST",
+            auth: false,
+            body: { email, password }
+          });
+          state.authToken = result.token;
+          state.user = result.user;
+          await restoreAccountData();
+          savePersistedState();
+          renderHeaderBadges();
+          renderProductGrid();
+          renderCartDrawer();
+          closeAuthModal();
+          showToast("Welcome back, " + state.user.name + "!", "success");
+        } catch (error) {
+          state.authToken = null;
+          state.user = null;
+          errEl.textContent = error.message || "Sign in failed. Please try again.";
           errEl.classList.remove("hidden");
-          return;
         }
-        state.user = { name: found.name, email: found.email, phone: found.phone, city: found.city, pincode: found.pincode };
-        savePersistedState();
-        renderHeaderBadges();
-        closeAuthModal();
-        showToast(`Welcome back, ${state.user.name}!`, "success");
       });
 
-      document.getElementById("registerForm").addEventListener("submit", (e) => {
+      document.getElementById("registerForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("regName").value.trim();
         const email = document.getElementById("regEmail").value.toLowerCase().trim();
@@ -2474,18 +2560,33 @@
         const pincode = document.getElementById("regPincode").value.trim() || "400091";
         const password = document.getElementById("regPassword").value;
         const errEl = document.getElementById("authError");
-        if (state.usersDb.some((u) => u.email === email)) {
-          errEl.textContent = "An account with this email already exists. Please sign in.";
+        errEl.classList.add("hidden");
+
+        const guestCart = state.cart.slice();
+        const guestWishlist = Array.from(state.wishlist);
+        try {
+          const result = await apiRequest("/auth/register", {
+            method: "POST",
+            auth: false,
+            body: { name, email, phone, city: state.location.city, pincode, password }
+          });
+          state.authToken = result.token;
+          state.user = result.user;
+          await restoreAccountData();
+          if (!state.cart.length && guestCart.length) state.cart = guestCart;
+          if (!state.wishlist.size && guestWishlist.length) state.wishlist = new Set(guestWishlist);
+          savePersistedState();
+          renderHeaderBadges();
+          renderProductGrid();
+          renderCartDrawer();
+          closeAuthModal();
+          showToast("Account created. Welcome to ShopKart, " + name + "!", "success");
+        } catch (error) {
+          state.authToken = null;
+          state.user = null;
+          errEl.textContent = error.message || "Account creation failed. Please try again.";
           errEl.classList.remove("hidden");
-          return;
         }
-        const newUser = { name, email, password, phone, city: state.location.city, pincode };
-        state.usersDb.push(newUser);
-        state.user = { name, email, phone, city: state.location.city, pincode };
-        savePersistedState();
-        renderHeaderBadges();
-        closeAuthModal();
-        showToast(`Account created! Welcome to ShopKart, ${name}`, "success");
       });
     }
 
@@ -2532,73 +2633,27 @@
     async function loadLiveDummyJsonCatalogue(silent = true) {
       const badge = document.getElementById("catalogSyncBadge");
       const statusEl = document.getElementById("apiSyncStatusText");
-      if (badge) badge.textContent = "Syncing Live API...";
-      if (statusEl) statusEl.textContent = "Fetching https://dummyjson.com/products?limit=0 ...";
+      if (badge) badge.textContent = "Loading ShopKart catalogue...";
+      if (statusEl) statusEl.textContent = "Loading the server-backed product catalogue...";
       try {
-        const res = await fetch("https://dummyjson.com/products?limit=0");
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const apiProducts = Array.isArray(data.products) ? data.products : [];
-        const existingIds = new Set(PRODUCTS.map((p) => p.id));
-        let added = 0;
-
-        apiProducts.forEach((p) => {
-          const id = 1000 + Number(p.id);
-          if (existingIds.has(id)) return;
-          const sellingPrice = Math.max(99, Math.round(Number(p.price || 10) * 85));
-          const disc = Math.min(85, Math.max(5, Math.round(Number(p.discountPercentage || 12))));
-          const mrp = Math.round(sellingPrice / (1 - disc / 100));
-          const cat = DUMMYJSON_DOMAIN_MAP[p.category] || "Accessories & Smart Home";
-          const subLabel = String(p.category || "Standard").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-
-          PRODUCTS.push({
-            id,
-            title: p.title || "Marketplace Product",
-            brand: p.brand || "ShopKart Select",
-            category: cat,
-            price: sellingPrice,
-            mrp,
-            rating: Number((p.rating || 4.2).toFixed(1)),
-            reviewCount: Math.max(35, (Array.isArray(p.reviews) ? p.reviews.length : 3) * 145 + (p.id * 19) % 800),
-            assured: Number(p.rating || 4) >= 3.8,
-            dealTag: disc >= 15 ? `${disc}% Off` : "Live Deal",
-            deliveryText: sellingPrice >= 499 ? "Free delivery by Tomorrow" : "Fast delivery by Tomorrow",
-            stock: p.stock || 20,
-            seller: `${p.brand || "RetailNet"} Authorized`,
-            image: p.thumbnail || (Array.isArray(p.images) && p.images[0]) || getFallbackImage(cat),
-            variants: [subLabel],
-            highlights: [
-              p.warrantyInformation || "1 Year Brand Warranty",
-              p.shippingInformation || "Express Fulfilled Dispatch",
-              p.returnPolicy || "7 Days Easy Replacement",
-              `Category: ${subLabel}`
-            ],
-            specs: {
-              "Brand": p.brand || "ShopKart Select",
-              "Domain": cat,
-              "Sub-Category": subLabel,
-              "Availability": p.availabilityStatus || "In Stock",
-              "SKU": p.sku || `DJ-${p.id}`
-            },
-            description: p.description || "Verified multi-domain product synced live from DummyJSON API."
-          });
-          existingIds.add(id);
-          added++;
-        });
-
+        const result = await apiRequest("/products?limit=250", { auth: false });
+        if (!Array.isArray(result.products) || result.products.length === 0) {
+          throw new Error("The product catalogue is empty.");
+        }
+        PRODUCTS.splice(0, PRODUCTS.length, ...result.products);
         state.apiSynced = true;
-        state.apiCount = apiProducts.length;
-        if (badge) badge.textContent = `Live Catalog (${PRODUCTS.length})`;
-        if (statusEl) statusEl.textContent = `✓ Synced ${apiProducts.length} live products (${PRODUCTS.length} total in catalog)!`;
+        state.apiCount = result.total || result.products.length;
+        if (badge) badge.textContent = "Persistent Catalog (" + PRODUCTS.length + ")";
+        if (statusEl) statusEl.textContent = "Loaded " + PRODUCTS.length.toLocaleString("en-IN") + " products from ShopKart storage.";
         renderBrandFilters();
         renderFlashDeals();
         renderProductGrid();
         attachImageFallbacks();
-        if (!silent) showToast(`Loaded ${added > 0 ? added + " new" : apiProducts.length} live DummyJSON products!`, "success");
-      } catch (err) {
-        if (badge) badge.textContent = `Catalog (${PRODUCTS.length}) · Import`;
-        if (statusEl) statusEl.textContent = "Live API unreachable right now — using built-in 32 flagship products. You can also import a local CSV/JSON file below.";
-        if (!silent) showToast("Could not reach DummyJSON API; showing built-in catalog", "error");
+        if (!silent) showToast("Loaded " + PRODUCTS.length.toLocaleString("en-IN") + " products.", "success");
+      } catch (error) {
+        if (badge) badge.textContent = "Offline Catalog (" + PRODUCTS.length + ")";
+        if (statusEl) statusEl.textContent = "The server catalogue is unavailable. Showing the built-in catalogue instead.";
+        if (!silent) showToast(error.message || "Could not load the server catalogue.", "error");
       }
     }
 
@@ -2751,8 +2806,24 @@
     }
 
     // ==================== INIT ====================
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       loadPersistedState();
+      await loadLiveDummyJsonCatalogue(true);
+      if (state.authToken) {
+        try {
+          await restoreAccountData();
+        } catch (error) {
+          state.authToken = null;
+          state.user = null;
+          state.cart = [];
+          state.savedForLater = [];
+          state.wishlist = new Set();
+          state.orders = [];
+          state.appliedCoupon = "";
+          savePersistedState();
+          showToast("Your session expired. Please sign in again.", "error");
+        }
+      }
       renderHeaderBadges();
       renderCategoryStrip();
       renderBrandFilters();
@@ -2763,7 +2834,6 @@
       wireCatalogAndPaginationEvents();
       startTimers();
       lucide.createIcons();
-      loadLiveDummyJsonCatalogue(true);
     });
   </script>
 </body>
