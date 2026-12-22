@@ -4,15 +4,15 @@
   "private": true,
   "description": "ShopKart — a Vercel-ready e-commerce internship project with serverless APIs and private persistent storage.",
   "engines": {
-    "node": ">=22"
+    "node": "24.x"
   },
   "scripts": {
-    "dev": "vercel dev",
-    "start": "vercel dev",
+    "dev": "npx vercel dev",
+    "start": "npx vercel dev",
     "build": "node -e \"process.exit(0)\""
   },
   "dependencies": {
-    "@vercel/blob": "^2.3.0",
+    "@vercel/blob": "^2.9.0",
     "bcryptjs": "^2.4.3",
     "jsonwebtoken": "^9.0.2"
   }
