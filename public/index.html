@@ -2203,7 +2203,7 @@
                   `).join("")}
                 </div>
                 <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <span>Ship to: ${escapeHtml(o.shipping.name)}, ${escapeHtml(o.shipping.city)} ${escapeHtml(o.shipping.pincode)} · ${escapeHtml(o.paymentMethod)}</span>
+                  <span>Ship to: ${escapeHtml(o.shipping.name)}, ${escapeHtml(o.shipping.address || "")}, ${escapeHtml(o.shipping.city)}, ${escapeHtml(o.shipping.state || "")} ${escapeHtml(o.shipping.pincode)} · ${escapeHtml(o.paymentMethod)}</span>
                   ${!isCancelled && o.status !== "Delivered" ? `
                     <button type="button" data-cancel-order="${idx}" class="text-rose-600 font-bold hover:underline">Cancel Order</button>
                   ` : ""}
@@ -2226,6 +2226,7 @@
           state.savedForLater = [];
           state.wishlist = new Set();
           state.orders = [];
+          state.savedAddress = null;
           state.appliedCoupon = "";
           savePersistedState();
           renderHeaderBadges();
