@@ -1,62 +1,82 @@
-# ShopKart — Full-Stack E-Commerce Store (`CodeAlpha_EcommerceStore`)
+# ShopKart — Full-Stack E-Commerce Store
 
-A full-stack Flipkart & Amazon-inspired e-commerce web application built for **CodeAlpha Full Stack Development Internship — Task 1**.
+A responsive e-commerce demo built for **CodeAlpha Full Stack Development Internship — Task 1**. It includes a product catalogue, product details, cart, user registration/login, and order processing.
 
 ## Features
-- **Massive 32-Product Catalog** across 7 categories (Smartphones, Laptops & Tablets, Audio & Wearables, Fashion & Footwear, Home Appliances, Gaming & Cameras, Accessories & Smart Home) with INR (₹) pricing, MRP discounts, star ratings, bank offers, and Assured badges.
-- **Live Search, Autocomplete & Multi-Facet Filtering** by category, brand, price range, minimum customer rating, Assured delivery, and sort order.
-- **Full Product Details View** with variant selectors (color/storage/size), pincode delivery checker, technical specifications table, highlights, and verified customer reviews (including posting new reviews).
-- **Shopping Cart & Coupon Engine** with quantity controls, Save for Later, promo codes (`CODEALPHA10`, `FESTIVE500`, `WELCOME20`), and live savings breakdown.
-- **User Registration & Login** backed by `bcryptjs` password hashing and `JWT` authentication.
-- **Order Processing & Tracking** with shipping form, payment options (UPI, Card, Net Banking, COD), order confirmation, and My Orders history with live status tracking & cancellation.
-- **SQLite Relational Database** storing `users`, `products`, `reviews`, `cart_items`, `orders`, and `order_items`.
 
-## Tech Stack
-- **Frontend**: HTML5, CSS3 (Tailwind CSS), Vanilla JavaScript, Lucide Icons
-- **Backend**: Node.js, Express.js, JWT, bcryptjs
-- **Database**: SQLite3
+- Curated product catalogue plus an expanded catalogue imported from DummyJSON and cached in persistent storage.
+- Product search, category/brand filters, price and rating filters, and sorting.
+- Product detail modals with variants, specifications, delivery pincode check, and customer reviews.
+- Shopping cart, wishlist, Save for Later, coupon codes, and price breakdown.
+- Server-side account registration and login. Passwords are hashed with bcrypt before storage.
+- Signed seven-day JWT sessions.
+- Server-side order creation, coupon calculation, order history, and cancellation.
+- Private Vercel Blob storage for persistent catalogue, account, cart, review, and order records.
+- Responsive layout for desktop and mobile.
 
-## Quick Start
-```bash
-# 1. Install dependencies
-npm install
+## Tech stack
 
-# 2. Seed the SQLite database with 32 products, reviews & demo account
-npm run seed
+- **Frontend:** HTML5, CSS3, Tailwind CSS, Vanilla JavaScript, Lucide Icons.
+- **Backend:** Vercel Serverless Functions (Node.js).
+- **Authentication:** bcryptjs + JSON Web Tokens.
+- **Persistent storage:** Private Vercel Blob store (JSON documents).
+- **Deployment:** Vercel, connected to this GitHub repository.
 
-# 3. Start the full-stack server
-npm start
-```
-Open `http://localhost:3000` in your browser.
+## Live demo
 
-### Demo Account
-- **Email**: `demo@shopkart.in`
-- **Password**: `CodeAlpha@123`
+- **Website:** https://codealphashopkart.vercel.app
+- **GitHub:** https://github.com/Mrunal-dev05/CodeAlpha_ShopKart
 
-## REST API Endpoints
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Register a new customer account |
-| `POST` | `/api/auth/login` | Authenticate user and issue JWT |
-| `GET` | `/api/auth/me` | Fetch logged-in user profile |
-| `GET` | `/api/products` | List products with search, filter & sort query params |
-| `GET` | `/api/products/:id` | Get full product details and reviews |
-| `POST` | `/api/products/:id/reviews` | Post a new verified customer review (Auth) |
-| `GET/POST` | `/api/cart` | Fetch or add items to database cart (Auth) |
-| `PUT/DELETE` | `/api/cart/:cartItemId` | Update quantity or remove cart item (Auth) |
-| `POST` | `/api/orders` | Place a new order with coupon & stock update (Auth) |
-| `GET` | `/api/orders` | View customer order history (Auth) |
-| `PATCH` | `/api/orders/:id/cancel` | Cancel an active order (Auth) |
+## Demo account
 
+- **Email:** `demo@shopkart.in`
+- **Password:** `CodeAlpha@123`
 
-## Scaling to 1,000–300,000+ Products
-- **Instant Live DummyJSON API (194+ products with working CDN images & INR ₹ conversion):**
-  ```bash
-  npm run seed:api
-  ```
-- **Kaggle Amazon 300K CSV Importer:**
-  Download `Amazon-Products.csv` from Kaggle and run:
-  ```bash
-  python3 scripts/import_kaggle_csv.py Amazon-Products.csv --per-category 50 --to-sqlite
-  ```
-- **Server-Side Pagination & SQLite Indexes:** `GET /api/products?page=1&limit=24&category=Smartphones` is indexed on `category`, `price`, and `brand`.
+New visitors can also create their own account.
+
+## Run locally
+
+1. Install Node.js 22 or later.
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Create a private Vercel Blob store and copy its read-write token into `.env.local`. Set a separate random JWT secret for local development.
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. Start the Vercel development server:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open the local URL printed by Vercel CLI.
+
+## API routes
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Storage and catalogue health check |
+| GET | `/api/products` | Read the product catalogue |
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Sign in and receive a JWT |
+| GET / PUT | `/api/account/data` | Read or update a signed-in user's cart and wishlist |
+| GET | `/api/orders` | Read the signed-in user's orders |
+| POST | `/api/orders` | Validate cart items and create an order |
+| PATCH | `/api/orders/:id/cancel` | Cancel an eligible order |
+| GET / POST | `/api/products/:id/reviews` | Read or add product reviews |
+
+## Data and payment notes
+
+The private Blob store persists product catalogue data, password-hashed user records, carts, wishlists, reviews, and orders between Vercel function invocations. The browser only receives a signed session token; it never receives the Blob storage credential.
+
+Checkout is a **demo order flow**. Payment methods are selectable for demonstration, but no real payment is collected or processed. Do not use this project to accept real payments or production customer data without adding a payment provider, a transactional database, stricter operational controls, and a privacy policy.
+
+## Deployment
+
+The repository is connected to Vercel. Pushes to the `main` branch trigger deployments. The Vercel project uses the `public` directory for static assets and `api/` for serverless functions. The project requires the private Blob store's `BLOB_READ_WRITE_TOKEN` environment variable.
