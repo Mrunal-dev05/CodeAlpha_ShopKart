@@ -1013,6 +1013,7 @@
       appliedCoupon: "",
       user: null,
       authToken: null,
+      pendingCheckout: false,
       orders: [],
       reviewsByProduct: {
         1: [
@@ -1060,6 +1061,22 @@
         if (!response.ok) throw new Error(payload.error || ("Request failed (" + response.status + ")"));
         return payload;
       });
+    }
+
+    function mergeAccountItems(accountItems, guestItems) {
+      const merged = Array.isArray(accountItems) ? accountItems.slice() : [];
+      (Array.isArray(guestItems) ? guestItems : []).forEach((guestItem) => {
+        const match = merged.find((item) =>
+          Number(item.productId) === Number(guestItem.productId) &&
+          String(item.variant || "Standard") === String(guestItem.variant || "Standard")
+        );
+        if (match) {
+          match.quantity = Math.min(99, Number(match.quantity || 1) + Number(guestItem.quantity || 1));
+        } else {
+          merged.push({ ...guestItem });
+        }
+      });
+      return merged;
     }
 
     function loadPersistedState() {
@@ -1921,7 +1938,8 @@
     // ==================== CHECKOUT & ORDER PROCESSING ====================
     function openCheckoutModal() {
       if (!state.authToken || !state.user) {
-        showToast("Please sign in before checkout.", "error");
+        state.pendingCheckout = true;
+        showToast("Please sign in to continue checkout.", "info");
         openAuthModal("login");
         return;
       }
@@ -2526,6 +2544,9 @@
         e.preventDefault();
         const email = document.getElementById("loginEmail").value.toLowerCase().trim();
         const password = document.getElementById("loginPassword").value;
+        const guestCart = state.cart.slice();
+        const guestSavedForLater = state.savedForLater.slice();
+        const guestWishlist = Array.from(state.wishlist);
         const errEl = document.getElementById("authError");
         errEl.classList.add("hidden");
 
@@ -2538,12 +2559,19 @@
           state.authToken = result.token;
           state.user = result.user;
           await restoreAccountData();
+          state.cart = mergeAccountItems(state.cart, guestCart);
+          state.savedForLater = mergeAccountItems(state.savedForLater, guestSavedForLater);
+          state.wishlist = new Set([...state.wishlist, ...guestWishlist]);
           savePersistedState();
           renderHeaderBadges();
           renderProductGrid();
           renderCartDrawer();
           closeAuthModal();
           showToast("Welcome back, " + state.user.name + "!", "success");
+          if (state.pendingCheckout) {
+            state.pendingCheckout = false;
+            openCheckoutModal();
+          }
         } catch (error) {
           state.authToken = null;
           state.user = null;
@@ -2563,6 +2591,7 @@
         errEl.classList.add("hidden");
 
         const guestCart = state.cart.slice();
+        const guestSavedForLater = state.savedForLater.slice();
         const guestWishlist = Array.from(state.wishlist);
         try {
           const result = await apiRequest("/auth/register", {
@@ -2573,14 +2602,19 @@
           state.authToken = result.token;
           state.user = result.user;
           await restoreAccountData();
-          if (!state.cart.length && guestCart.length) state.cart = guestCart;
-          if (!state.wishlist.size && guestWishlist.length) state.wishlist = new Set(guestWishlist);
+          state.cart = mergeAccountItems(state.cart, guestCart);
+          state.savedForLater = mergeAccountItems(state.savedForLater, guestSavedForLater);
+          state.wishlist = new Set([...state.wishlist, ...guestWishlist]);
           savePersistedState();
           renderHeaderBadges();
           renderProductGrid();
           renderCartDrawer();
           closeAuthModal();
           showToast("Account created. Welcome to ShopKart, " + name + "!", "success");
+          if (state.pendingCheckout) {
+            state.pendingCheckout = false;
+            openCheckoutModal();
+          }
         } catch (error) {
           state.authToken = null;
           state.user = null;
