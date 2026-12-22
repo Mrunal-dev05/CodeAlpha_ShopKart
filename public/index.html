@@ -1013,6 +1013,7 @@
       appliedCoupon: "",
       user: null,
       authToken: null,
+      savedAddress: null,
       pendingCheckout: false,
       orders: [],
       reviewsByProduct: {
@@ -1104,6 +1105,7 @@
       state.orders = Array.isArray(data.orders) ? data.orders : [];
       state.appliedCoupon = typeof data.appliedCoupon === "string" ? data.appliedCoupon : "";
       state.location = data.location || state.location;
+      state.savedAddress = data.savedAddress || null;
     }
 
     async function syncAccountDataNow() {
@@ -1115,7 +1117,8 @@
           savedForLater: state.savedForLater,
           wishlist: Array.from(state.wishlist),
           appliedCoupon: state.appliedCoupon,
-          location: state.location
+          location: state.location,
+          savedAddress: state.savedAddress
         }
       });
     }
@@ -1949,6 +1952,7 @@
       }
       const totals = computeCartTotals();
       const u = state.user || { name: "", phone: "", city: state.location.city, pincode: state.location.pincode };
+      const saved = state.savedAddress || {};
 
       document.getElementById("checkoutModalBody").innerHTML = `
         <form id="checkoutForm" class="grid grid-cols-1 md:grid-cols-12 gap-6">
@@ -1969,19 +1973,34 @@
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Flat / House No., Building, Street</label>
-                <input id="shipAddress" type="text" required value="402 Sea Breeze Residency, Link Road" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                <label for="shipAddress" class="block text-xs font-bold text-slate-600 mb-1">Flat / House No., Building and Street *</label>
+                <input id="shipAddress" type="text" required maxlength="180" autocomplete="address-line1" value="${escapeHtml(saved.addressLine1 || '')}" placeholder="Flat 12B, Building name, Street" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
               </div>
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">City</label>
-                  <input id="shipCity" type="text" required value="${escapeHtml(u.city || state.location.city)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                  <label for="shipAddress2" class="block text-xs font-bold text-slate-600 mb-1">Area / Locality (optional)</label>
+                  <input id="shipAddress2" type="text" maxlength="180" autocomplete="address-line2" value="${escapeHtml(saved.addressLine2 || '')}" placeholder="Area, neighbourhood" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">Pincode</label>
-                  <input id="shipPincode" type="text" required maxlength="6" value="${escapeHtml(u.pincode || state.location.pincode)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                  <label for="shipLandmark" class="block text-xs font-bold text-slate-600 mb-1">Landmark (optional)</label>
+                  <input id="shipLandmark" type="text" maxlength="120" value="${escapeHtml(saved.landmark || '')}" placeholder="Near school / metro station" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
                 </div>
               </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="shipCity" class="block text-xs font-bold text-slate-600 mb-1">City *</label>
+                  <input id="shipCity" type="text" required maxlength="80" autocomplete="address-level2" value="${escapeHtml(saved.city || u.city || state.location.city || '')}" placeholder="City" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                </div>
+                <div>
+                  <label for="shipState" class="block text-xs font-bold text-slate-600 mb-1">State *</label>
+                  <input id="shipState" type="text" required maxlength="80" autocomplete="address-level1" value="${escapeHtml(saved.state || '')}" placeholder="State" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                </div>
+                <div>
+                  <label for="shipPincode" class="block text-xs font-bold text-slate-600 mb-1">PIN code *</label>
+                  <input id="shipPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6" autocomplete="postal-code" value="${escapeHtml(saved.pincode || u.pincode || state.location.pincode || '')}" placeholder="6 digits" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500">Your address is saved to your account after a successful order, so it can be reused next time.</p>
             </div>
 
             <div class="space-y-2.5 pt-2 border-t border-slate-200">
@@ -2046,8 +2065,11 @@
         const shipping = {
           name: document.getElementById("shipName").value.trim(),
           phone: document.getElementById("shipPhone").value.trim(),
-          address: document.getElementById("shipAddress").value.trim(),
+          addressLine1: document.getElementById("shipAddress").value.trim(),
+          addressLine2: document.getElementById("shipAddress2").value.trim(),
+          landmark: document.getElementById("shipLandmark").value.trim(),
           city: document.getElementById("shipCity").value.trim(),
+          state: document.getElementById("shipState").value.trim(),
           pincode: document.getElementById("shipPincode").value.trim()
         };
 
@@ -2066,6 +2088,7 @@
             }
           });
           const newOrder = result.order;
+          state.savedAddress = newOrder.shipping || null;
           state.orders = Array.isArray(result.orders) ? result.orders : [newOrder, ...state.orders];
           state.cart = [];
           state.savedForLater = [];
