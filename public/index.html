@@ -74,7 +74,7 @@
         <i data-lucide="map-pin" class="w-4 h-4 text-amber-300 shrink-0"></i>
         <div class="leading-tight">
           <div class="text-[10px] text-blue-100">Deliver to</div>
-          <div id="headerLocationText" class="text-xs font-bold">Mumbai 400091</div>
+          <div id="headerLocationText" class="text-xs font-bold">Set delivery location</div>
         </div>
       </button>
 
@@ -488,7 +488,7 @@
             </div>
             <div>
               <label for="regPincode" class="block text-xs font-bold text-slate-700 mb-1">Pincode</label>
-              <input id="regPincode" type="text" value="400091" maxlength="6" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="regPincode" type="text" inputmode="numeric" placeholder="6-digit PIN" maxlength="6" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           </div>
           <div>
@@ -1031,7 +1031,7 @@
           { userName: "Kabir Mehta", rating: 5, title: "Compact beast, whisper quiet", comment: "1TB storage out of the box is a huge relief. Spider-Man 2 looks unreal at 4K 60fps.", date: "12 Dec 2026" }
         ]
       },
-      location: { city: "Mumbai", pincode: "400091" },
+      location: { city: "", pincode: "" },
       heroIndex: 0,
       heroIntervalId: null,
       countdownIntervalId: null,
@@ -1228,7 +1228,7 @@
       ob.classList.toggle("hidden", state.orders.length === 0);
 
       document.getElementById("accountBtnLabel").textContent = state.user ? `Hi, ${state.user.name.split(" ")[0]}` : "Sign In";
-      document.getElementById("headerLocationText").textContent = `${state.location.city} ${state.location.pincode}`;
+      document.getElementById("headerLocationText").textContent = state.location.city || state.location.pincode ? `${state.location.city} ${state.location.pincode}`.trim() : "Set delivery location";
     }
 
     function renderCategoryStrip() {
@@ -2609,7 +2609,7 @@
         const name = document.getElementById("regName").value.trim();
         const email = document.getElementById("regEmail").value.toLowerCase().trim();
         const phone = document.getElementById("regPhone").value.trim();
-        const pincode = document.getElementById("regPincode").value.trim() || "400091";
+        const pincode = document.getElementById("regPincode").value.trim();
         const password = document.getElementById("regPassword").value;
         const errEl = document.getElementById("authError");
         errEl.classList.add("hidden");
