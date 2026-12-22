@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopKart — Flagship Luxury & Multi-Domain Online Store</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f6f7fa;
+      color: #0f172a;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f5d061 0%, #d4a017 100%);
+    }
+    .obsidian-header {
+      background: linear-gradient(180deg, #0b1120 0%, #111a2e 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.14);
+    }
+    .hero-slide {
+      transition: opacity 0.45s ease;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-enter {
+      animation: slideInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: fadeUp 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- ==================== STICKY LUXURY HEADER ==================== -->
+  <header class="sticky top-0 z-40 obsidian-header text-white shadow-lg border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-[68px] flex items-center gap-3 sm:gap-5">
+      <!-- Brand Logo (Clean Exclusive Wordmark) -->
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 shrink-0 group focus:outline-none">
+        <span class="gold-gradient text-slate-950 font-display font-extrabold text-sm w-8 h-8 rounded-xl flex items-center justify-center shadow-md shadow-amber-500/20 tracking-tight group-hover:scale-105 transition">SK</span>
+        <span class="font-display font-extrabold text-xl sm:text-[22px] tracking-tight text-white leading-none">ShopKart</span>
+      </button>
+
+      <!-- Delivery Location Pill -->
+      <button id="locationBtn" type="button" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition shrink-0 text-left">
+        <i data-lucide="map-pin" class="w-4 h-4 text-amber-300 shrink-0"></i>
+        <div class="leading-tight">
+          <div class="text-[10px] text-blue-100">Deliver to</div>
+          <div id="headerLocationText" class="text-xs font-bold">Mumbai 400091</div>
+        </div>
+      </button>
+
+      <!-- Mega Search Bar with Live Autocomplete -->
+      <div class="relative flex-1 max-w-2xl">
+        <form id="searchForm" class="flex items-center bg-white rounded-lg overflow-hidden shadow-sm ring-1 ring-white/20 focus-within:ring-2 focus-within:ring-amber-400">
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Search for iPhone 16 Pro, MacBook, Sony headphones, Nike..."
+            class="w-full px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
+          />
+          <button id="clearSearchBtn" type="button" class="hidden px-2 text-slate-400 hover:text-slate-600" aria-label="Clear search">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <button type="submit" class="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold transition flex items-center justify-center" aria-label="Search">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+        </form>
+        <!-- Autocomplete Dropdown -->
+        <div id="searchDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50 max-h-96 overflow-y-auto"></div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <!-- Auth / Account Button -->
+        <button id="accountBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-xs sm:text-sm font-semibold">
+          <i data-lucide="user-circle-2" class="w-4 h-4 text-amber-300"></i>
+          <span id="accountBtnLabel" class="hidden sm:inline max-w-[110px] truncate">Sign In</span>
+        </button>
+
+        <!-- Orders Button -->
+        <button id="ordersBtn" type="button" class="relative flex items-center gap-1.5 px-2.5 py-2 rounded-lg hover:bg-white/10 transition text-xs sm:text-sm font-semibold">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Orders</span>
+          <span id="ordersBadge" class="hidden absolute -top-0.5 -right-0.5 bg-amber-400 text-slate-950 text-[10px] font-extrabold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Wishlist Button -->
+        <button id="wishlistBtn" type="button" class="relative flex items-center gap-1.5 px-2.5 py-2 rounded-lg hover:bg-white/10 transition text-xs sm:text-sm font-semibold" aria-label="Wishlist">
+          <i data-lucide="heart" class="w-4 h-4"></i>
+          <span id="wishlistBadge" class="hidden absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] font-extrabold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Cart Button -->
+        <button id="cartBtn" type="button" class="relative flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition shadow-sm">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cartBadge" class="bg-slate-950 text-white text-[11px] font-extrabold rounded-full min-w-[20px] h-5 px-1.5 flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Navigation Strip -->
+    <nav class="bg-white/95 backdrop-blur-md text-slate-700 border-b border-slate-200/80">
+      <div id="categoryStrip" class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-2"></div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
+
+    <!-- HERO CAROUSEL SECTION -->
+    <section id="heroSection" class="relative rounded-2xl overflow-hidden shadow-lg bg-slate-950">
+      <div id="heroSlides" class="relative h-[220px] sm:h-[300px] md:h-[340px]">
+        <!-- Slide 1 -->
+        <div class="hero-slide absolute inset-0 opacity-100 z-10" data-slide="0">
+          <img src="/images/hero-tech.jpg" alt="Big Electronics Festival" class="w-full h-full object-cover object-center opacity-85" />
+          <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-transparent flex items-center">
+            <div class="px-14 sm:px-16 max-w-xl text-white space-y-2.5 sm:space-y-3.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider">
+                ⚡ Big Electronics Festival
+              </span>
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                Flagship Tech at <span class="text-amber-400">Up to 45% Off</span>
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                iPhone 16 Pro, MacBook Air M4, Galaxy S25 Ultra & Sony ANC Audio. Use code <strong class="text-amber-300">CODEALPHA10</strong> for extra 10% instant discount.
+              </p>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button type="button" data-hero-cat="Smartphones" class="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition">
+                  Shop Smartphones
+                </button>
+                <button type="button" data-hero-cat="Laptops & Tablets" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm backdrop-blur-sm transition">
+                  Explore Laptops
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="hero-slide absolute inset-0 opacity-0 z-0 pointer-events-none" data-slide="1">
+          <img src="/images/hero-gaming.jpg" alt="Gaming & Creator Arena" class="w-full h-full object-cover object-center opacity-85" />
+          <div class="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-slate-950/60 to-transparent flex items-center">
+            <div class="px-14 sm:px-16 max-w-xl text-white space-y-2.5 sm:space-y-3.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider">
+                🎮 Pro Gaming & Creator Arena
+              </span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                Level Up Your <span class="text-cyan-300">Setup Today</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                PlayStation 5 Slim, RTX 4070 OLED Laptops, Keychron Mechanical Keyboards & Sony Alpha Vlog Kits with No-Cost EMI.
+              </p>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button type="button" data-hero-cat="Gaming & Cameras" class="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs sm:text-sm transition">
+                  Shop Gaming & Cameras
+                </button>
+                <button type="button" data-hero-cat="Audio & Wearables" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm backdrop-blur-sm transition">
+                  Audio & Wearables
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carousel Controls -->
+      <button id="heroPrev" type="button" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center transition" aria-label="Previous slide">
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+      </button>
+      <button id="heroNext" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center transition" aria-label="Next slide">
+        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+      </button>
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+        <button type="button" data-dot="0" class="hero-dot w-6 h-1.5 rounded-full bg-amber-400 transition-all" aria-label="Slide 1"></button>
+        <button type="button" data-dot="1" class="hero-dot w-2 h-1.5 rounded-full bg-white/50 transition-all" aria-label="Slide 2"></button>
+      </div>
+    </section>
+
+    <!-- EXCLUSIVE BRAND SPOTLIGHT RIBBON -->
+    <section id="brandSpotlight" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">Flagship Boutiques</span>
+      </div>
+      <div id="spotlightBrands" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button type="button" data-spotlight-brand="Apple" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Apple</button>
+        <button type="button" data-spotlight-brand="Samsung" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Samsung</button>
+        <button type="button" data-spotlight-brand="Sony" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Sony</button>
+        <button type="button" data-spotlight-brand="Dyson" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Dyson</button>
+        <button type="button" data-spotlight-brand="Nike" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Nike</button>
+        <button type="button" data-spotlight-brand="Tissot" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Tissot</button>
+        <button type="button" data-spotlight-brand="Dior" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Dior</button>
+        <button type="button" data-spotlight-brand="Breville" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Breville</button>
+        <button type="button" data-spotlight-brand="Fujifilm" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Fujifilm</button>
+        <button type="button" data-spotlight-brand="Herman Miller" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-bold text-slate-800 transition shrink-0">Herman Miller</button>
+      </div>
+    </section>
+
+    <!-- DEAL OF THE DAY STRIP -->
+    <section id="flashDealsSection" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+            <i data-lucide="zap" class="w-5 h-5 fill-amber-500"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Lightning Deals of the Day</h2>
+            <p class="text-xs text-slate-500">Handpicked mega-discounts across Flipkart & Amazon top sellers</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-700 px-3 py-1.5 rounded-lg text-xs font-bold">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>Ends in</span>
+          <span id="dealCountdown" class="font-mono text-sm font-extrabold tracking-wider">05:42:19</span>
+        </div>
+      </div>
+      <div id="flashDealsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-4"></div>
+    </section>
+
+    <!-- MAIN CATALOG: SIDEBAR FILTERS + PRODUCT GRID -->
+    <section id="catalogSection" class="flex flex-col lg:flex-row gap-5 items-start">
+      <!-- Mobile Filter Toggle -->
+      <div class="w-full flex items-center justify-between lg:hidden bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+        <button id="mobileFilterToggle" type="button" class="flex items-center gap-2 text-sm font-bold text-slate-800">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600"></i>
+          Filters & Brands
+        </button>
+        <span id="mobileResultCount" class="text-xs font-semibold text-slate-500">32 items</span>
+      </div>
+
+      <!-- Sidebar Filters -->
+      <aside id="filterSidebar" class="hidden lg:block w-full lg:w-64 shrink-0 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-5 lg:sticky lg:top-32">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="filter" class="w-4 h-4 text-blue-600"></i> Filters
+          </h3>
+          <button id="resetFiltersBtn" type="button" class="text-xs font-bold text-blue-600 hover:underline">
+            Clear All
+          </button>
+        </div>
+
+        <!-- Assured Toggle -->
+        <label class="flex items-center justify-between cursor-pointer bg-blue-50/70 border border-blue-100 rounded-xl px-3 py-2.5">
+          <div>
+            <div class="text-xs font-extrabold text-blue-800 flex items-center gap-1">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-600"></i> ShopKart Assured
+            </div>
+            <div class="text-[11px] text-slate-500">Fast & verified delivery</div>
+          </div>
+          <input id="assuredFilter" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
+        </label>
+
+        <!-- Price Range -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="priceRange" class="text-xs font-bold uppercase tracking-wider text-slate-600">Max Price</label>
+            <span id="priceRangeLabel" class="text-xs font-extrabold text-blue-700">₹2,10,000</span>
+          </div>
+          <input id="priceRange" type="range" min="2500" max="210000" step="500" value="210000" class="w-full accent-blue-600 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>₹2,500</span>
+            <span>₹2,10,000</span>
+          </div>
+        </div>
+
+        <!-- Customer Rating -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Customer Rating</div>
+          <div class="space-y-1.5 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="minRating" value="0" checked class="accent-blue-600" />
+              <span class="text-slate-700 font-medium">All Ratings</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="minRating" value="4.5" class="accent-blue-600" />
+              <span class="text-slate-700 font-medium">4.5 ★ &amp; above</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="minRating" value="4.7" class="accent-blue-600" />
+              <span class="text-slate-700 font-medium">4.7 ★ &amp; above</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Brands -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Popular Brands</div>
+          <div id="brandFilterList" class="space-y-1.5 max-h-52 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+      </aside>
+
+      <!-- Right Product Listing Area -->
+      <div class="flex-1 min-w-0 space-y-4">
+        <!-- Toolbar: Result Count, Active Chips & Sort -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="catalogHeading" class="text-base sm:text-lg font-extrabold text-slate-900">All Products</h2>
+            <p id="catalogSubheading" class="text-xs text-slate-500">Showing 32 curated products</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="openCatalogModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i>
+              <span id="catalogSyncBadge">Sync Live API / Import CSV</span>
+            </button>
+            <label for="sortSelect" class="text-xs font-semibold text-slate-500 hidden sm:inline">Sort by:</label>
+            <select id="sortSelect" class="text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="popular">Popularity</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="rating">Customer Rating</option>
+              <option value="discount">Biggest Discount</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Filter Chips -->
+        <div id="activeFilterChips" class="hidden flex flex-wrap items-center gap-2"></div>
+
+        <!-- Product Grid -->
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+        <!-- Pagination Bar -->
+        <div id="paginationBar" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <span id="paginationInfo" class="text-xs font-semibold text-slate-500">Page 1 of 1</span>
+          <div id="paginationControls" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+            <i data-lucide="search-x" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800">No matching products found</h3>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">Try adjusting your search keywords, price slider, or brand filters to explore all 32 catalog products.</p>
+          <button id="emptyResetBtn" type="button" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+            Reset All Filters
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-300 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-xs">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 text-white font-extrabold text-base">
+          <span class="bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded text-xs">SK</span> ShopKart
+        </div>
+        <p class="text-slate-400 leading-relaxed">Curated destination for flagship electronics, luxury fashion, home studio essentials, and next-day open-box delivery across India.</p>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-white font-bold uppercase tracking-wider mb-2">Promo Codes</div>
+        <p><code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">CODEALPHA10</code> — 10% off (up to ₹5,000)</p>
+        <p><code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">FESTIVE500</code> — Flat ₹500 off</p>
+        <p><code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">WELCOME20</code> — 20% off (up to ₹3,000)</p>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-white font-bold uppercase tracking-wider mb-2">Shopper Guarantees</div>
+        <p>✓ 100% Authentic Brand Products</p>
+        <p>✓ Open-Box Verification Delivery</p>
+        <p>✓ 7–14 Days Hassle-Free Replacement</p>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-white font-bold uppercase tracking-wider mb-2">Full-Stack Architecture</div>
+        <p>Frontend: HTML5, Tailwind CSS, Vanilla JS</p>
+        <p>Backend: Node.js + Express.js REST API</p>
+        <p>Database: SQLite3 (Users, Products, Cart, Orders)</p>
+      </div>
+    </div>
+    <div class="border-t border-slate-800 py-3.5 text-center text-[11px] text-slate-500">
+      © 2026 ShopKart. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- ==================== PRODUCT DETAILS MODAL ==================== -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto relative">
+      <button id="closeProductModal" type="button" class="sticky top-3 float-right mr-3 mt-3 z-20 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" aria-label="Close product details">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="productModalBody" class="p-4 sm:p-7"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SHOPPING CART DRAWER ==================== -->
+  <div id="cartDrawerOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex justify-end">
+    <div class="drawer-enter bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between obsidian-header text-white">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shopping-cart" class="w-5 h-5 text-amber-300"></i>
+          <h3 class="font-extrabold text-base">Shopping Cart <span id="drawerCartCount" class="text-amber-300 text-sm">(0)</span></h3>
+        </div>
+        <button id="closeCartDrawer" type="button" class="p-1.5 rounded-lg hover:bg-white/15 transition" aria-label="Close cart">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="cartDrawerItems" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50"></div>
+      <div id="cartDrawerFooter" class="border-t border-slate-200 bg-white p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH MODAL (LOGIN / REGISTER) ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="obsidian-header text-white px-6 py-5 flex items-start justify-between">
+        <div>
+          <h3 id="authModalTitle" class="text-xl font-extrabold">Welcome Back</h3>
+          <p class="text-xs text-blue-100 mt-1">Sign in to access your Orders, Wishlist &amp; Instant Checkout</p>
+        </div>
+        <button id="closeAuthModal" type="button" class="p-1 rounded-lg hover:bg-white/15 transition" aria-label="Close auth modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 border-b border-slate-200 text-sm font-bold">
+        <button id="tabLogin" type="button" class="py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40">Sign In</button>
+        <button id="tabRegister" type="button" class="py-3 text-slate-500 hover:text-slate-700">Create Account</button>
+      </div>
+
+      <div class="p-6">
+        <div id="authError" class="hidden mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginEmail" class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+            <input id="loginEmail" type="email" required placeholder="demo@shopkart.in" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+            <input id="loginPassword" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#fb641b] hover:bg-[#e6550f] text-white font-bold text-sm shadow-sm transition">
+            Sign In to ShopKart
+          </button>
+          <button id="fillDemoBtn" type="button" class="w-full py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs border border-blue-200 transition">
+            ⚡ One-Click Demo Login (demo@shopkart.in)
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden space-y-3.5">
+          <div>
+            <label for="regName" class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+            <input id="regName" type="text" required placeholder="e.g. Aarav Patel" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="regEmail" class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+            <input id="regEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="regPhone" class="block text-xs font-bold text-slate-700 mb-1">Phone</label>
+              <input id="regPhone" type="tel" placeholder="9820112233" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="regPincode" class="block text-xs font-bold text-slate-700 mb-1">Pincode</label>
+              <input id="regPincode" type="text" value="400091" maxlength="6" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div>
+            <label for="regPassword" class="block text-xs font-bold text-slate-700 mb-1">Password (min 6 chars)</label>
+            <input id="regPassword" type="password" required minlength="6" placeholder="Create a strong password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
+            Create Account &amp; Start Shopping
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT MODAL ==================== -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto">
+      <div class="obsidian-header text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-amber-300"></i>
+          <h3 class="font-extrabold text-base sm:text-lg">Secure Checkout</h3>
+        </div>
+        <button id="closeCheckoutModal" type="button" class="p-1 rounded-lg hover:bg-white/15 transition" aria-label="Close checkout">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="checkoutModalBody" class="p-5 sm:p-6"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MY ORDERS & ACCOUNT MODAL ==================== -->
+  <div id="ordersModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center gap-2">
+          <i data-lucide="package-check" class="w-5 h-5 text-amber-400"></i>
+          <h3 id="ordersModalTitle" class="font-extrabold text-base sm:text-lg">My Orders</h3>
+        </div>
+        <button id="closeOrdersModal" type="button" class="p-1 rounded-lg hover:bg-white/15 transition" aria-label="Close orders">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="ordersModalBody" class="p-5 sm:p-6 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LOCATION PINCODE MODAL ==================== -->
+  <div id="locationModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900">Choose Delivery Location</h3>
+        <button id="closeLocationModal" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">Enter your 6-digit Indian pincode to see accurate delivery speed &amp; open-box verification availability.</p>
+      <form id="locationForm" class="space-y-3">
+        <input id="locationCityInput" type="text" value="Mumbai" placeholder="City (e.g. Mumbai)" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input id="locationPinInput" type="text" value="400091" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit Pincode" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+          Apply Delivery Location
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CATALOG DATA / IMPORT MODAL ==================== -->
+  <div id="catalogDataModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="font-extrabold text-base sm:text-lg">Live Catalog API &amp; Massive Dataset Importer</h3>
+        </div>
+        <button id="closeCatalogModal" type="button" class="p-1 rounded-lg hover:bg-white/15 transition" aria-label="Close catalog importer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-5 text-xs">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-sm text-blue-950">1. Instant Live API (DummyJSON · 194+ Real Products)</div>
+            <p class="text-slate-600 mt-0.5">Fetches <code>dummyjson.com/products?limit=0</code>, converts USD → INR (₹85), maps Flipkart/Amazon domains, and attaches image fallbacks.</p>
+            <div id="apiSyncStatusText" class="mt-1.5 font-bold text-blue-700">Ready to sync live catalog...</div>
+          </div>
+          <button id="syncDummyJsonBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm transition shrink-0">
+            ⚡ Sync Live API Now
+          </button>
+        </div>
+
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-3">
+          <div>
+            <div class="font-extrabold text-sm text-slate-900">2. Import Kaggle CSV or JSON Dataset (1,000–50,000+ Products)</div>
+            <p class="text-slate-600 mt-0.5">Upload <code>Amazon-Products.csv</code>, <code>catalogue.json</code>, or <code>amazon_catalogue.json</code> to load massive real-world datasets straight into the paginated storefront.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <input id="datasetFileInput" type="file" accept=".csv,.json" class="block flex-1 text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer" />
+          </div>
+          <div id="importFileStatus" class="hidden font-bold text-emerald-700"></div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+          <div class="font-extrabold text-slate-900 text-sm">Supported Open E-Commerce Sources</div>
+          <ul class="space-y-1.5 text-slate-600 list-disc pl-4">
+            <li><strong>DummyJSON Live API:</strong> <code>https://dummyjson.com/products?limit=0</code> (auto-loaded on startup)</li>
+            <li><strong>Kaggle Amazon Products (300K+):</strong> <code>lokeshparab/amazon-products-dataset</code></li>
+            <li><strong>Kaggle Flipkart Products (30K):</strong> <code>promptcloud/flipkart-products-dataset</code></li>
+            <li><strong>Kaggle Amazon India Sales (1K+):</strong> <code>karkavelrajaj/amazon-sales-dataset</code></li>
+          </ul>
+          <p class="text-[11px] text-slate-500 pt-1">In the downloaded full-stack ZIP, run <code>npm run seed:api</code> or <code>python3 scripts/import_kaggle_csv.py Amazon-Products.csv --to-sqlite</code> to persist directly into SQLite.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ==================== INSANE 32-PRODUCT CATALOG ====================
+    const IMG = {
+      phone: "/images/cat-phone.jpg",
+      laptop: "/images/cat-laptop.jpg",
+      audio: "/images/cat-audio.jpg",
+      fashion: "/images/cat-fashion.jpg",
+      appliance: "/images/cat-appliance.jpg",
+      gaming: "/images/cat-gaming.jpg"
+    };
+
+    const CATEGORIES = [
+      { id: "All", label: "All Deals", icon: "sparkles" },
+      { id: "Smartphones", label: "Smartphones", icon: "smartphone" },
+      { id: "Laptops & Tablets", label: "Laptops & Tablets", icon: "laptop" },
+      { id: "Audio & Wearables", label: "Audio & Wearables", icon: "headphones" },
+      { id: "Fashion & Footwear", label: "Fashion", icon: "shirt" },
+      { id: "Beauty & Personal Care", label: "Beauty", icon: "sparkles" },
+      { id: "Home & Furniture", label: "Furniture", icon: "armchair" },
+      { id: "Home Appliances", label: "Appliances", icon: "coffee" },
+      { id: "Gaming & Cameras", label: "Gaming", icon: "gamepad-2" },
+      { id: "Grocery", label: "Grocery", icon: "shopping-basket" },
+      { id: "Sports & Fitness", label: "Sports", icon: "dumbbell" },
+      { id: "Automotive", label: "Auto", icon: "car" },
+      { id: "Accessories & Smart Home", label: "Accessories", icon: "cpu" }
+    ];
+
+    const DUMMYJSON_DOMAIN_MAP = {
+      smartphones: "Smartphones",
+      tablets: "Laptops & Tablets",
+      "mobile-accessories": "Accessories & Smart Home",
+      laptops: "Laptops & Tablets",
+      "mens-shirts": "Fashion & Footwear",
+      "mens-shoes": "Fashion & Footwear",
+      "mens-watches": "Fashion & Footwear",
+      "womens-dresses": "Fashion & Footwear",
+      "womens-shoes": "Fashion & Footwear",
+      "womens-watches": "Fashion & Footwear",
+      "womens-bags": "Fashion & Footwear",
+      "womens-jewellery": "Fashion & Footwear",
+      tops: "Fashion & Footwear",
+      sunglasses: "Fashion & Footwear",
+      beauty: "Beauty & Personal Care",
+      fragrances: "Beauty & Personal Care",
+      "skin-care": "Beauty & Personal Care",
+      furniture: "Home & Furniture",
+      "home-decoration": "Home & Furniture",
+      "kitchen-accessories": "Home Appliances",
+      groceries: "Grocery",
+      "sports-accessories": "Sports & Fitness",
+      motorcycle: "Automotive",
+      vehicle: "Automotive"
+    };
+
+    function getFallbackImage(category) {
+      const c = String(category || "").toLowerCase();
+      if (c.includes("phone") || c.includes("mobile")) return IMG.phone;
+      if (c.includes("laptop") || c.includes("tablet") || c.includes("computer")) return IMG.laptop;
+      if (c.includes("audio") || c.includes("watch") || c.includes("ear")) return IMG.audio;
+      if (c.includes("fashion") || c.includes("shoe") || c.includes("beauty") || c.includes("bag") || c.includes("shirt")) return IMG.fashion;
+      if (c.includes("game") || c.includes("camera") || c.includes("sport") || c.includes("auto")) return IMG.gaming;
+      return IMG.appliance;
+    }
+
+    const PRODUCTS = [
+      {
+        id: 1, title: "Apple iPhone 16 Pro (256 GB, Desert Titanium)", brand: "Apple", category: "Smartphones",
+        price: 119900, mrp: 129900, rating: 4.8, reviewCount: 14820, assured: true, dealTag: "Bestseller",
+        deliveryText: "Free delivery by Tomorrow, 11 AM", stock: 18, seller: "SuperComNet Official", image: IMG.phone,
+        variants: ["Desert Titanium · 256GB", "Natural Titanium · 256GB", "Black Titanium · 512GB"],
+        highlights: ["6.3\" Super Retina XDR ProMotion 120Hz Display", "48MP Fusion + 48MP Ultra Wide + 12MP 5x Telephoto", "A18 Pro Chip with 6-Core GPU & Hardware Ray Tracing", "Grade 5 Titanium Design with Ceramic Shield & USB-C"],
+        specs: { "Processor": "Apple A18 Pro (3nm)", "Display": "6.3\" LTPO OLED 120Hz", "Storage": "256 GB NVMe", "Camera": "48MP + 48MP + 12MP | 12MP Front", "Warranty": "1 Year Apple India Warranty" },
+        description: "Engineered from Grade 5 titanium with the groundbreaking A18 Pro chip, Camera Control, and 4K 120 fps Dolby Vision recording."
+      },
+      {
+        id: 2, title: "Samsung Galaxy S25 Ultra 5G (512 GB, Titanium Gray)", brand: "Samsung", category: "Smartphones",
+        price: 129999, mrp: 141999, rating: 4.7, reviewCount: 9410, assured: true, dealTag: "Top Rated",
+        deliveryText: "Free delivery by Tomorrow", stock: 14, seller: "Samsung India Authorized", image: IMG.phone,
+        variants: ["Titanium Gray · 512GB", "Titanium Black · 256GB", "Titanium Blue · 512GB"],
+        highlights: ["6.8\" Dynamic AMOLED 2X QHD+ Anti-Reflective Display", "200MP Quad Telephoto ProVisual Engine + Built-in S Pen", "Snapdragon 8 Elite for Galaxy with Galaxy AI Suite", "5000 mAh Battery with 45W Super Fast Charging"],
+        specs: { "Processor": "Snapdragon 8 Elite for Galaxy", "RAM / Storage": "12 GB RAM | 512 GB UFS 4.0", "Rear Camera": "200MP + 50MP + 50MP + 10MP", "OS": "Android 15 · One UI 7 (7 Yrs Updates)" },
+        description: "The ultimate AI-powered flagship featuring a 200MP sensor, precision Titanium frame, built-in S Pen, and desktop-grade gaming."
+      },
+      {
+        id: 3, title: "OnePlus 13 5G (16GB RAM, 512GB, Midnight Ocean)", brand: "OnePlus", category: "Smartphones",
+        price: 69999, mrp: 76999, rating: 4.6, reviewCount: 18320, assured: true, dealTag: "Lightning Deal",
+        deliveryText: "Free delivery by Tomorrow", stock: 32, seller: "RetailNet Official", image: IMG.phone,
+        variants: ["Midnight Ocean · 16GB/512GB", "Arctic Dawn · 12GB/256GB", "Black Eclipse · 16GB/512GB"],
+        highlights: ["6.82\" 2K ProXDR 120Hz Display with Aqua Touch 2.0", "5th-Gen Hasselblad Triple 50MP Camera System", "6000 mAh Silicon NanoStack Battery + 100W SUPERVOOC", "IP68 & IP69 Dust and Water Resistance Rating"],
+        specs: { "Processor": "Qualcomm Snapdragon 8 Elite", "RAM / Storage": "16 GB LPDDR5X | 512 GB UFS 4.0", "Charging": "100W Wired + 50W Wireless", "Brightness": "4500 nits Peak" },
+        description: "Flagship speed meets Hasselblad color science with a massive 6000mAh battery and ultra-fast 100W charging."
+      },
+      {
+        id: 4, title: "Google Pixel 9 Pro (256 GB, Obsidian)", brand: "Google", category: "Smartphones",
+        price: 99999, mrp: 109999, rating: 4.7, reviewCount: 6150, assured: true, dealTag: "Editor's Choice",
+        deliveryText: "Free delivery in 2 days", stock: 11, seller: "SuperComNet Official", image: IMG.phone,
+        variants: ["Obsidian · 256GB", "Porcelain · 256GB", "Hazel · 256GB"],
+        highlights: ["6.3\" Super Actua LTPO OLED Display (3000 nits)", "Pro Triple Camera: 50MP Main + 48MP Ultrawide + 48MP 5x", "Google Tensor G4 with 16 GB RAM & Gemini AI", "7 Years of OS, Security & Pixel Feature Drops"],
+        specs: { "Processor": "Google Tensor G4 + Titan M2", "RAM / Storage": "16 GB RAM | 256 GB", "Front Camera": "42MP Dual PD Ultrawide", "Rating": "IP68 Water Resistant" },
+        description: "Compact Pro design packed with Google's sharpest triple camera system and on-device AI intelligence."
+      },
+      {
+        id: 5, title: "Nothing Phone (3a) Pro 5G (256 GB, Silver)", brand: "Nothing", category: "Smartphones",
+        price: 29999, mrp: 34999, rating: 4.5, reviewCount: 22490, assured: true, dealTag: "Deal of the Day",
+        deliveryText: "Free delivery by Tomorrow", stock: 44, seller: "RetailNet Official", image: IMG.phone,
+        variants: ["Silver · 256GB", "Black · 128GB", "Black · 256GB"],
+        highlights: ["Iconic Transparent Back with Programmable Glyph Interface", "50MP Periscope Telephoto + 50MP OIS Main Camera", "6.77\" 120Hz Flexible AMOLED Display", "Clean Nothing OS 3.1 with Zero Bloatware"],
+        specs: { "Processor": "Snapdragon 7s Gen 3 5G", "RAM / Storage": "12 GB RAM | 256 GB", "Battery": "5000 mAh, 50W Fast Charge", "OS": "Nothing OS 3.1 (Android 15)" },
+        description: "Stand-out transparent industrial design paired with a flagship-grade periscope zoom lens and fluid software."
+      },
+      {
+        id: 6, title: "Apple MacBook Air M4 13.6-inch (16GB Unified, 512GB SSD)", brand: "Apple", category: "Laptops & Tablets",
+        price: 114900, mrp: 119900, rating: 4.9, reviewCount: 11230, assured: true, dealTag: "Bestseller",
+        deliveryText: "Free delivery by Tomorrow", stock: 19, seller: "Apple India Authorized", image: IMG.laptop,
+        variants: ["Starlight · 16GB/512GB", "Midnight · 16GB/256GB", "Sky Blue · 16GB/512GB"],
+        highlights: ["Apple M4 Chip (10-Core CPU, 10-Core GPU, 16-Core Neural)", "13.6\" Liquid Retina Display with 1 Billion Colors", "Up to 18 Hours Battery Life in Fanless Aluminum Body", "12MP Center Stage Camera, MagSafe 3 & Dual Thunderbolt 4"],
+        specs: { "Processor": "Apple M4 Silicon", "Memory / Storage": "16 GB RAM | 512 GB SSD", "Weight": "1.24 kg", "OS": "macOS Sequoia" },
+        description: "Blazing-fast M4 performance in an impossibly thin, fanless aluminum chassis built for developers, creators, and students."
+      },
+      {
+        id: 7, title: "ASUS ROG Zephyrus G16 OLED Gaming Laptop (RTX 4070, 32GB/1TB)", brand: "ASUS", category: "Laptops & Tablets",
+        price: 179990, mrp: 209990, rating: 4.7, reviewCount: 3890, assured: true, dealTag: "Creator Choice",
+        deliveryText: "Free delivery in 2 days", stock: 7, seller: "ASUS Exclusive Store", image: IMG.laptop,
+        variants: ["Eclipse Gray · RTX 4070", "Platinum White · RTX 4060"],
+        highlights: ["16\" 2.5K 240Hz ROG Nebula OLED Display (0.2ms, G-SYNC)", "Intel Core Ultra 9 185H + NVIDIA RTX 4070 8GB", "CNC-Milled Aluminum Chassis — 1.49 cm Thin & 1.85 kg", "Slash Lighting Array & 6-Speaker Dolby Atmos Audio"],
+        specs: { "CPU": "Intel Core Ultra 9 185H", "GPU": "NVIDIA RTX 4070 8GB GDDR6", "RAM / SSD": "32 GB LPDDR5X | 1 TB NVMe", "Display": "16\" 2560x1600 OLED 240Hz" },
+        description: "CNC aluminum stealth gaming powerhouse with a breathtaking 240Hz OLED screen and liquid metal cooling."
+      },
+      {
+        id: 8, title: "Lenovo ThinkPad X1 Carbon Gen 12 (Core Ultra 7, 16GB/1TB)", brand: "Lenovo", category: "Laptops & Tablets",
+        price: 144990, mrp: 174990, rating: 4.8, reviewCount: 2140, assured: true, dealTag: "Business Pro",
+        deliveryText: "Free delivery in 2 days", stock: 10, seller: "Lenovo India Official", image: IMG.laptop,
+        variants: ["Deep Black · 16GB/1TB", "Deep Black · 32GB/1TB"],
+        highlights: ["Ultra-light 1.09 kg Carbon Fiber MIL-STD-810H Chassis", "14\" WUXGA Anti-Glare 100% sRGB IPS Display", "Legendary Backlit ThinkPad Keyboard with TrackPoint", "Dual Thunderbolt 4, HDMI 2.1, Wi-Fi 6E & IR Shutter"],
+        specs: { "Processor": "Intel Core Ultra 7 155U vPro", "Memory / Storage": "16 GB LPDDR5x | 1 TB Gen4 SSD", "Weight": "1.09 kg", "Warranty": "3 Years Premier Onsite" },
+        description: "Featherweight carbon-fiber engineering laptop renowned for its tactile keyboard, enterprise security, and all-day endurance."
+      },
+      {
+        id: 9, title: "HP Victus 15 Gaming Laptop (Ryzen 7 7840HS, RTX 4060, 16GB)", brand: "HP", category: "Laptops & Tablets",
+        price: 79990, mrp: 98500, rating: 4.4, reviewCount: 15620, assured: true, dealTag: "19% Off",
+        deliveryText: "Free delivery by Tomorrow", stock: 28, seller: "RetailNet Official", image: IMG.laptop,
+        variants: ["Mica Silver · RTX 4060", "Performance Blue · RTX 4050"],
+        highlights: ["AMD Ryzen 7 7840HS 8-Core Processor up to 5.1 GHz", "NVIDIA GeForce RTX 4060 8GB Dedicated Graphics", "15.6\" FHD 144Hz Anti-Glare Micro-Edge Display", "B&O Tuned Dual Speakers & Backlit Keyboard"],
+        specs: { "Processor": "AMD Ryzen 7 7840HS", "Graphics": "NVIDIA RTX 4060 8GB GDDR6", "RAM / SSD": "16 GB DDR5 | 512 GB NVMe", "OS": "Windows 11 Home + Office 2024" },
+        description: "High-value 144Hz gaming and coding laptop delivering smooth AAA frame rates and fast compilation times."
+      },
+      {
+        id: 10, title: "Apple iPad Air M3 11-inch Wi-Fi (256 GB, Space Gray)", brand: "Apple", category: "Laptops & Tablets",
+        price: 64900, mrp: 69900, rating: 4.8, reviewCount: 8910, assured: true, dealTag: "Student Pick",
+        deliveryText: "Free delivery by Tomorrow", stock: 22, seller: "Apple India Authorized", image: IMG.laptop,
+        variants: ["Space Gray · 256GB", "Blue · 128GB", "Starlight · 256GB"],
+        highlights: ["11\" Liquid Retina Display with P3 Wide Color & True Tone", "Supercharged by Apple M3 Chip for Multitasking", "Supports Apple Pencil Pro & Magic Keyboard", "Landscape 12MP Ultra Wide Front Camera with Center Stage"],
+        specs: { "Chip": "Apple M3 (8-Core CPU, 9-Core GPU)", "Storage": "256 GB", "Connectivity": "Wi-Fi 6E, USB-C", "Biometrics": "Touch ID" },
+        description: "Portable creative canvas powered by Apple M3—ideal for digital notes, sketching, video editing, and streaming."
+      },
+      {
+        id: 11, title: "Sony WH-1000XM5 Wireless Industry-Leading ANC Headphones", brand: "Sony", category: "Audio & Wearables",
+        price: 24990, mrp: 34990, rating: 4.7, reviewCount: 31400, assured: true, dealTag: "29% Off",
+        deliveryText: "Free delivery by Tomorrow", stock: 35, seller: "Sony Center Official", image: IMG.audio,
+        variants: ["Matte Black", "Platinum Silver", "Midnight Blue"],
+        highlights: ["8 Microphones & Auto NC Optimizer for Best-in-Class ANC", "30 Hours Battery Life + 3-Min Charge = 3 Hrs Playback", "Multipoint Bluetooth 5.2 & LDAC Hi-Res Wireless Audio", "Crystal-Clear Hands-Free Calling with Precise Voice Pickup"],
+        specs: { "Driver": "30mm Carbon Fiber Composite", "Battery": "30 hrs (ANC ON) / 40 hrs (OFF)", "Weight": "250 g", "Case": "Collapsible Carrying Case" },
+        description: "Silence the city with Sony's dual-processor noise cancellation, plush soft-fit leather earcups, and studio-grade clarity."
+      },
+      {
+        id: 12, title: "Apple AirPods Pro (2nd Gen, USB-C MagSafe Charging Case)", brand: "Apple", category: "Audio & Wearables",
+        price: 19990, mrp: 24900, rating: 4.8, reviewCount: 42100, assured: true, dealTag: "Bestseller",
+        deliveryText: "Free delivery by Tomorrow", stock: 50, seller: "SuperComNet Official", image: IMG.audio,
+        variants: ["White · USB-C MagSafe"],
+        highlights: ["H2 Apple Silicon with 2x Stronger Active Noise Cancellation", "Adaptive Audio, Conversation Awareness & Spatial Audio", "IP54 Dust, Sweat & Water Resistant Earbuds and Case", "Precision Finding U1 Chip & Built-in Case Speaker"],
+        specs: { "Chip": "Apple H2 Headphone Chip", "Listening Time": "6 hrs (buds) / 30 hrs (case)", "Charging": "USB-C, MagSafe & Qi", "Tips": "XS, S, M, L Silicone" },
+        description: "Rich acoustic detail with intelligent noise control that dynamically adapts to your surroundings all day long."
+      },
+      {
+        id: 13, title: "Apple Watch Ultra 2 GPS + Cellular (49mm Titanium Case)", brand: "Apple", category: "Audio & Wearables",
+        price: 84900, mrp: 89900, rating: 4.8, reviewCount: 5230, assured: true, dealTag: "Flagship",
+        deliveryText: "Free delivery in 2 days", stock: 12, seller: "Apple India Authorized", image: IMG.audio,
+        variants: ["Natural Titanium · Ocean Band", "Black Titanium · Alpine Loop"],
+        highlights: ["49mm Aerospace-Grade Titanium Case with Sapphire Crystal", "3000-Nit Always-On Retina Display — Brightest Ever", "Dual-Frequency Precision GPS, Depth Gauge & 100m WR", "Up to 36 Hours Normal Use (72 Hours Low Power)"],
+        specs: { "Chip": "S9 SiP with Double Tap", "Sensors": "ECG, SpO2, Temp, Sleep Apnea", "Connectivity": "LTE Cellular + Precision GPS", "Water Rating": "EN13319 40m Diving" },
+        description: "Built for endurance athletes, divers, and explorers with rugged titanium durability and multi-day battery life."
+      },
+      {
+        id: 14, title: "boAt Nirvana Ion ANC Pro True Wireless Earbuds (120H Playback)", brand: "boAt", category: "Audio & Wearables",
+        price: 2299, mrp: 7990, rating: 4.3, reviewCount: 68450, assured: true, dealTag: "71% Off · Hot",
+        deliveryText: "Free delivery by Tomorrow", stock: 120, seller: "Imagine Marketing Official", image: IMG.audio,
+        variants: ["Charcoal Black", "Ivory White", "Sage Green"],
+        highlights: ["Up to 32dB Active Noise Cancellation + Hi-Res LDAC Audio", "Massive 120 Hours Total Playback with ASAP Fast Charge", "Quad Mics with ENx Tech for Clear Outdoor Calls", "60ms BEAST Mode Low Latency for Mobile Gaming"],
+        specs: { "Bluetooth": "v5.3 Multipoint", "Playback": "24 hrs / 120 hrs total", "Water Resistance": "IPX4 Splash Resistant", "Warranty": "1 Year boAt Warranty" },
+        description: "India's favorite value ANC earbuds with marathon 120-hour battery life, punchy bass, and LDAC hi-res sound."
+      },
+      {
+        id: 15, title: "Samsung Galaxy Watch 7 Bluetooth (44mm, Graphite)", brand: "Samsung", category: "Audio & Wearables",
+        price: 26999, mrp: 32999, rating: 4.5, reviewCount: 7820, assured: true, dealTag: "18% Off",
+        deliveryText: "Free delivery by Tomorrow", stock: 27, seller: "Samsung India Authorized", image: IMG.audio,
+        variants: ["Graphite · 44mm", "Silver · 44mm", "Cream · 40mm"],
+        highlights: ["3nm 5-Core Exynos W1000 Processor for Snappy Wear OS 5", "Enhanced BioActive Sensor with Energy Score & Sleep Coach", "Dual-Frequency L1+L5 GPS for Accurate City Run Tracking", "Sapphire Crystal Glass with 5ATM + IP68 Durability"],
+        specs: { "Display": "1.5\" Super AMOLED 480x480", "Storage": "32 GB Internal", "Sensors": "BIA Body Comp, ECG, BP, HR", "Compatibility": "Android 11+" },
+        description: "AI-powered daily wellness companion with ultra-accurate dual-band GPS and body composition tracking."
+      },
+      {
+        id: 16, title: "Nike Air Zoom Pegasus 41 Road Running Shoes (White/Cobalt)", brand: "Nike", category: "Fashion & Footwear",
+        price: 9995, mrp: 11895, rating: 4.6, reviewCount: 12340, assured: true, dealTag: "Trending",
+        deliveryText: "Free delivery by Tomorrow", stock: 40, seller: "Nike India Authorized", image: IMG.fashion,
+        variants: ["UK 8 · White/Cobalt", "UK 9 · White/Cobalt", "UK 10 · Triple Black"],
+        highlights: ["All-New ReactX Foam Midsole — 13% More Energy Return", "Dual Air Zoom Units in Forefoot and Heel", "Breathable Engineered Mesh Upper for Cool Comfort", "Waffle-Inspired Rubber Outsole for Multi-Surface Grip"],
+        specs: { "Upper": "Engineered Mesh", "Midsole": "ReactX Foam + Dual Air Zoom", "Drop": "10mm Heel-to-Toe", "Exchange": "14 Days Easy Size Exchange" },
+        description: "Responsive daily road runners engineered with ReactX foam and dual Air Zoom units for marathon training or everyday wear."
+      },
+      {
+        id: 17, title: "Adidas Ultraboost Light Running Sneakers (Cloud White)", brand: "Adidas", category: "Fashion & Footwear",
+        price: 12499, mrp: 18999, rating: 4.7, reviewCount: 9120, assured: true, dealTag: "34% Off",
+        deliveryText: "Free delivery in 2 days", stock: 25, seller: "Adidas India Official", image: IMG.fashion,
+        variants: ["UK 8 · Cloud White", "UK 9 · Cloud White", "UK 10 · Core Black"],
+        highlights: ["30% Lighter BOOST Midsole for Effortless Cushioning", "Sock-Like PRIMEKNIT+ Forged Upper Adapts to Your Foot", "Continental Rubber Outsole for Superior Wet & Dry Grip", "Linear Energy Push System for Crisp Toe-Off"],
+        specs: { "Fit": "Regular Athletic Fit", "Outsole": "Continental Rubber", "Closure": "Lace-Up", "Exchange": "14 Days Free Exchange" },
+        description: "Our lightest Ultraboost ever—delivering cloud-like cushioning and locked-in Primeknit comfort."
+      },
+      {
+        id: 18, title: "Fossil Minimalist Brown Leather Analog Watch (44mm)", brand: "Fossil", category: "Fashion & Footwear",
+        price: 7495, mrp: 12495, rating: 4.5, reviewCount: 19870, assured: true, dealTag: "40% Off",
+        deliveryText: "Free delivery by Tomorrow", stock: 33, seller: "Fossil India Official", image: IMG.fashion,
+        variants: ["Silver Dial · Tan Leather", "Black Dial · Espresso Leather"],
+        highlights: ["Ultra-Slim 8mm Brushed Stainless Steel Case", "Genuine LiteHide Saddle Brown Leather Strap", "Precision Three-Hand Japanese Quartz Movement", "5 ATM Water Resistance (Swim-Safe)"],
+        specs: { "Case Diameter": "44 mm", "Strap Width": "22 mm Genuine Leather", "Crystal": "Hardened Mineral Glass", "Warranty": "2 Years International" },
+        description: "Timeless minimalist dress watch with a clean sunray dial and supple tan leather strap."
+      },
+      {
+        id: 19, title: "Levi's 511 Slim Fit Stretch Denim Jeans (Dark Indigo)", brand: "Levi's", category: "Fashion & Footwear",
+        price: 2399, mrp: 4199, rating: 4.4, reviewCount: 34200, assured: true, dealTag: "43% Off",
+        deliveryText: "Free delivery by Tomorrow", stock: 65, seller: "Levi Strauss India", image: IMG.fashion,
+        variants: ["Size 30 · Dark Indigo", "Size 32 · Dark Indigo", "Size 34 · Charcoal"],
+        highlights: ["Iconic Modern Slim Fit with Room to Move", "Levi's Flex Eco Performance Stretch Denim", "Sits Below Waist with Slim Leg Opening", "Classic 5-Pocket Styling & Copper Rivets"],
+        specs: { "Fit": "511 Slim Fit", "Fabric": "98% Cotton, 2% Elastane", "Wash": "Dark Indigo Rinse", "Exchange": "14 Days Free Exchange" },
+        description: "The go-to slim-fit jean crafted with all-day stretch comfort and authentic Levi's durability."
+      },
+      {
+        id: 20, title: "Breville Barista Express Stainless Steel Espresso Machine", brand: "Breville", category: "Home Appliances",
+        price: 58990, mrp: 72990, rating: 4.8, reviewCount: 4120, assured: true, dealTag: "Barista Grade",
+        deliveryText: "Free delivery in 2 days", stock: 9, seller: "KitchenCraft India", image: IMG.appliance,
+        variants: ["Brushed Stainless Steel", "Black Truffle"],
+        highlights: ["Integrated Conical Burr Grinder with 16 Precision Settings", "Digital PID Temperature Control & 15-Bar Italian Pump", "Manual Microfoam Steam Wand for Café-Quality Latte Art", "Built-In Pressure Gauge & 2L Removable Water Tank"],
+        specs: { "Power": "1600W (220-240V India)", "Bean Hopper": "250 g Capacity", "Portafilter": "54mm Stainless Steel", "Warranty": "2 Years Brand Warranty" },
+        description: "Go from fresh coffee beans to rich, syrupy espresso in under a minute with built-in grinding and microfoam steaming."
+      },
+      {
+        id: 21, title: "Philips Digital Air Fryer XL 6.2L with Rapid Air Tech", brand: "Philips", category: "Home Appliances",
+        price: 9499, mrp: 14995, rating: 4.6, reviewCount: 27890, assured: true, dealTag: "37% Off · Hot",
+        deliveryText: "Free delivery by Tomorrow", stock: 46, seller: "Philips Domestic Appliances", image: IMG.appliance,
+        variants: ["6.2L XL · Stainless/Black", "4.1L · Matte Black"],
+        highlights: ["Fry, Bake, Grill & Roast with Up to 90% Less Fat", "Patented Starfish Rapid Air Design for Even Crispness", "Touch Screen with 7 Presets & Keep Warm Mode", "Dishwasher-Safe Non-Stick QuickClean Basket"],
+        specs: { "Capacity": "6.2 Litres (4–5 People)", "Wattage": "2000W Fast Heating", "Temp Range": "80°C – 200°C", "Warranty": "2 Years Worldwide" },
+        description: "Family-sized XL digital air fryer delivering golden crispy snacks and roasted meals in half the time."
+      },
+      {
+        id: 22, title: "Dyson V12 Detect Slim Cordless Vacuum Cleaner (Laser)", brand: "Dyson", category: "Home Appliances",
+        price: 45900, mrp: 55900, rating: 4.7, reviewCount: 6540, assured: true, dealTag: "18% Off",
+        deliveryText: "Free delivery in 2 days", stock: 13, seller: "Dyson India Official", image: IMG.appliance,
+        variants: ["Yellow/Nickel · Absolute", "Prussian Blue · Submarine"],
+        highlights: ["Fluffy Optic Head Illuminates Invisible Microscopic Dust", "Piezo Sensor Counts & Sizes Dust Particles Live on LCD", "Up to 60 Minutes Fade-Free Suction with Click-In Battery", "Whole-Machine HEPA Filtration Traps 99.99% Particles"],
+        specs: { "Suction": "150 Air Watts", "Weight": "2.2 kg Ultra-Light", "Run Time": "Up to 60 mins", "Warranty": "2 Years Dyson Home Service" },
+        description: "Dyson's lightest intelligent cordless vacuum with laser dust detection and real-time scientific proof of a deep clean."
+      },
+      {
+        id: 23, title: "LG 55-inch C4 4K OLED Evo Smart WebOS TV (120Hz Dolby)", brand: "LG", category: "Home Appliances",
+        price: 124990, mrp: 189990, rating: 4.8, reviewCount: 5890, assured: true, dealTag: "34% Off · Sale",
+        deliveryText: "Free scheduled delivery + Wall Mount", stock: 8, seller: "LG Electronics India", image: IMG.appliance,
+        variants: ["55-inch 4K OLED", "65-inch 4K OLED"],
+        highlights: ["Self-Lit OLED Evo Pixels for Infinite Contrast & Blacks", "α9 AI Processor 4K Gen7 with Brightness Booster", "4x HDMI 2.1, 144Hz VRR, NVIDIA G-SYNC & FreeSync", "Dolby Vision IQ, Filmmaker Mode & 40W Dolby Atmos"],
+        specs: { "Resolution": "3840x2160 4K OLED", "Refresh Rate": "120Hz Native (144Hz PC)", "Smart OS": "webOS 24 + Magic Remote", "Warranty": "3 Years Panel Warranty" },
+        description: "Reference-grade 4K OLED cinema and gaming display delivering razor-sharp contrast and ultra-low input lag."
+      },
+      {
+        id: 24, title: "Sony PlayStation 5 Slim Console (1TB SSD, Disc Edition)", brand: "Sony", category: "Gaming & Cameras",
+        price: 49990, mrp: 54990, rating: 4.9, reviewCount: 24500, assured: true, dealTag: "Bestseller",
+        deliveryText: "Free delivery by Tomorrow", stock: 16, seller: "Sony Center Official", image: IMG.gaming,
+        variants: ["Disc Edition · 1TB", "Digital Edition · 1TB"],
+        highlights: ["30% Slimmer Chassis with Built-In 1TB Ultra-Fast SSD", "4K 120Hz Ray-Traced Gaming with HDR & Tempest 3D Audio", "Includes DualSense Wireless Controller with Haptics", "Backward Compatible with 4,000+ PS4 Titles"],
+        specs: { "Storage": "1 TB Custom NVMe SSD", "Output": "4K 120Hz / 8K Ready HDMI 2.1", "Drive": "Ultra HD Blu-ray", "Warranty": "1 Year Sony India Warranty" },
+        description: "Experience lightning-fast load times and deeply immersive haptic feedback in Sony's sleeker 1TB PlayStation 5 Slim."
+      },
+      {
+        id: 25, title: "Sony Alpha ZV-E10 II Mirrorless Vlog Camera (16-50mm Kit)", brand: "Sony", category: "Gaming & Cameras",
+        price: 84990, mrp: 94990, rating: 4.7, reviewCount: 3420, assured: true, dealTag: "Creator Kit",
+        deliveryText: "Free delivery in 2 days", stock: 11, seller: "Sony Center Official", image: IMG.gaming,
+        variants: ["Black · 16-50mm Power Zoom", "White · Body Only"],
+        highlights: ["26MP APS-C Exmor R CMOS Sensor with BIONZ XR Engine", "4K 60p 10-Bit 4:2:2 Video with Real-Time Eye AF", "Built-In Directional 3-Capsule Mic + Flip Screen", "Product Showcase Mode & Cinematic Vlog Presets"],
+        specs: { "Sensor": "26.0 MP APS-C Exmor R", "Video": "4K 60fps 10-bit / S-Log3", "Mount": "Sony E-Mount", "Weight": "377 g" },
+        description: "Compact interchangeable-lens powerhouse crafted for YouTubers, filmmakers, and photographers."
+      },
+      {
+        id: 26, title: "Keychron K2 Pro Wireless QMK/VIA Mechanical Keyboard (RGB)", brand: "Keychron", category: "Gaming & Cameras",
+        price: 9999, mrp: 12499, rating: 4.7, reviewCount: 8120, assured: true, dealTag: "Dev Favorite",
+        deliveryText: "Free delivery by Tomorrow", stock: 29, seller: "Meckeys Authorized", image: IMG.gaming,
+        variants: ["Gateron Brown Tactile · Aluminum", "Gateron Red Linear · Aluminum"],
+        highlights: ["75% Compact Layout with Full QMK & VIA Remapping", "Hot-Swappable PCB + Double-Shot PBT Keycaps + Foam", "Connects 3 Devices via Bluetooth 5.1 or Wired USB-C", "Dedicated macOS & Windows Toggle + South-Facing RGB"],
+        specs: { "Battery": "4000 mAh (100 hrs)", "Frame": "CNC Aluminum Bezel", "Switches": "Pre-lubed Keychron K Pro", "Polling": "1000 Hz Wired" },
+        description: "Thocky, customizable wireless mechanical keyboard built for marathon coding sessions and crisp gaming."
+      },
+      {
+        id: 27, title: "Logitech G Pro X Superlight 2 Wireless Gaming Mouse (60g)", brand: "Logitech", category: "Gaming & Cameras",
+        price: 13495, mrp: 16995, rating: 4.8, reviewCount: 6310, assured: true, dealTag: "Esports Pro",
+        deliveryText: "Free delivery by Tomorrow", stock: 21, seller: "Logitech G Official", image: IMG.gaming,
+        variants: ["Matte Black", "Arctic White", "Magenta"],
+        highlights: ["Ultra-Lightweight 60g Esports Design with PTFE Feet", "HERO 2 Sensor (32,000 DPI) & 4KHz Wireless Polling", "LIGHTFORCE Hybrid Optical-Mechanical Crisp Switches", "95 Hours Battery Life with USB-C Fast Charging"],
+        specs: { "Weight": "60 grams", "Sensor": "HERO 2 Optical (32K DPI)", "Connectivity": "LIGHTSPEED 2.4GHz + USB-C", "Warranty": "2 Years Logitech Warranty" },
+        description: "Designed with world-champion esports pros for featherweight flick accuracy and sub-millisecond wireless latency."
+      },
+      {
+        id: 28, title: "Sony DualSense Wireless Controller (Midnight Black)", brand: "Sony", category: "Gaming & Cameras",
+        price: 5390, mrp: 6390, rating: 4.7, reviewCount: 19430, assured: true, dealTag: "16% Off",
+        deliveryText: "Free delivery by Tomorrow", stock: 54, seller: "Sony Center Official", image: IMG.gaming,
+        variants: ["Midnight Black", "Galactic White", "Cobalt Blue"],
+        highlights: ["Immersive Dual-Actuator Haptic Feedback & Adaptive Triggers", "Built-In Microphone Array + 3.5mm Headset Jack", "Compatible with PS5, Windows PC, Mac, iOS & Android", "Create Button for Instant 4K Gameplay Capture"],
+        specs: { "Connectivity": "Bluetooth 5.1 & USB-C", "Sensors": "6-Axis Motion Sensing", "Weight": "280 g", "Warranty": "1 Year Sony India" },
+        description: "Feel every bowstring tension and road texture with DualSense's adaptive triggers and refined ergonomic grip."
+      },
+      {
+        id: 29, title: "Anker Prime 20,000mAh 200W GaN Fast Charging Power Bank", brand: "Anker", category: "Accessories & Smart Home",
+        price: 8999, mrp: 12999, rating: 4.7, reviewCount: 9840, assured: true, dealTag: "31% Off",
+        deliveryText: "Free delivery by Tomorrow", stock: 37, seller: "Anker India Official", image: IMG.phone,
+        variants: ["Space Black · 20,000mAh 200W", "Space Black · 27,650mAh 250W"],
+        highlights: ["Massive 200W Output — Fast Charges 2 Laptops at Once", "Smart Digital TFT Display Shows Real-Time Wattage", "100W Rapid Self-Recharge in 1 Hour 15 Minutes", "Airline-Safe 72Wh Capacity with ActiveShield 2.0"],
+        specs: { "Ports": "2x USB-C (100W) + 1x USB-A (65W)", "Capacity": "20,000 mAh / 72Wh", "Weight": "540 g", "Warranty": "24 Months Anker India" },
+        description: "Pocket-sized desktop power station capable of keeping your MacBook Pro, phone, and earbuds topped up on flights."
+      },
+      {
+        id: 30, title: "Samsung T9 Portable SSD 2TB (USB 3.2 Gen 2x2, 2000MB/s)", brand: "Samsung", category: "Accessories & Smart Home",
+        price: 16499, mrp: 24999, rating: 4.8, reviewCount: 11200, assured: true, dealTag: "34% Off",
+        deliveryText: "Free delivery by Tomorrow", stock: 30, seller: "Samsung India Authorized", image: IMG.laptop,
+        variants: ["2 TB · Carbon Black", "1 TB · Carbon Black", "4 TB · Carbon Black"],
+        highlights: ["Blistering Read/Write Speeds up to 2,000 MB/s", "Direct 4K ProRes Video Recording for iPhone 16 Pro", "3-Meter Drop Resistance with Textured Grip", "AES 256-Bit Hardware Encryption & Thermal Guard"],
+        specs: { "Capacity": "2 TB NVMe", "Interface": "USB 3.2 Gen 2x2 (20 Gbps)", "Cables": "USB-C to C & USB-C to A", "Warranty": "5 Years Limited" },
+        description: "Rugged, palm-sized high-speed SSD engineered for 4K video editors, photographers, and rapid system backups."
+      },
+      {
+        id: 31, title: "Marshall Emberton III Portable Bluetooth Speaker (32H)", brand: "Marshall", category: "Accessories & Smart Home",
+        price: 15999, mrp: 17999, rating: 4.7, reviewCount: 7410, assured: true, dealTag: "Iconic Sound",
+        deliveryText: "Free delivery by Tomorrow", stock: 23, seller: "Marshall Authorized Store", image: IMG.audio,
+        variants: ["Black & Brass", "Cream"],
+        highlights: ["True Stereophonic 360° Multidirectional Signature Sound", "32+ Hours of Portable Playtime on a Single Charge", "IP67 Dust & Waterproof Rugged Silicone Design", "Built-In Mic for Calls & Bluetooth LE Audio Ready"],
+        specs: { "Amplifiers": "Two 38W Class D", "Waterproof": "IP67 (1m / 30 mins)", "Weight": "670 g", "Quick Charge": "20 mins = 6 hrs" },
+        description: "Rock-and-roll heritage meets modern portability with rich 360-degree acoustics and weatherproof durability."
+      },
+      {
+        id: 32, title: "Amazon Kindle Paperwhite (16 GB, 7-inch Glare-Free)", brand: "Amazon", category: "Accessories & Smart Home",
+        price: 14999, mrp: 16999, rating: 4.7, reviewCount: 38900, assured: true, dealTag: "Reader's Pick",
+        deliveryText: "Free delivery by Tomorrow", stock: 41, seller: "Clicktech Retail", image: IMG.laptop,
+        variants: ["Black · 16GB", "Jade · 16GB", "Raspberry · 16GB"],
+        highlights: ["7\" 300 PPI High-Contrast Glare-Free Paperwhite Display", "25% Faster Page Turns & Adjustable Warm Light", "Up to 12 Weeks Battery Life via USB-C Charge", "IPX8 Waterproof — Read Worry-Free Anywhere"],
+        specs: { "Storage": "16 GB", "Weight": "211 g", "Display": "7\" E-Ink Carta 1300", "Warranty": "1 Year Manufacturer" },
+        description: "Distraction-free reading with razor-sharp paper-like text, weeks-long battery life, and warm adjustable lighting."
+      },
+      {"id": 33, "title": "Xiaomi 15 Ultra 5G (512 GB, Leica Silver Chrome)", "brand": "Xiaomi", "category": "Smartphones", "price": 109999, "mrp": 119999, "rating": 4.7, "reviewCount": 4280, "assured": true, "dealTag": "Leica Optics", "deliveryText": "Free delivery by Tomorrow", "stock": 9, "seller": "Xiaomi India Official", "variants": ["Silver Chrome · 512GB", "Obsidian Black · 512GB"], "highlights": ["Leica Summilux 1-inch Main + 200MP Periscope Telephoto", "Snapdragon 8 Elite + 5410mAh 90W HyperCharge", "6.73\" WQHD+ 120Hz LTPO AMOLED Display", "IP68 Ceramic & Aerospace Aluminum Build"], "specs": {"Processor": "Snapdragon 8 Elite", "Camera": "50MP 1-inch + 200MP Periscope Leica", "Storage": "16GB / 512GB", "Warranty": "1 Year Brand Warranty"}, "description": "Co-engineered with Leica for optical-grade mobile photography and flagship titanium-inspired craftsmanship.", "image": IMG.phone},
+      {"id": 34, "title": "Samsung Galaxy Z Fold 6 5G (512 GB, Crafted Black)", "brand": "Samsung", "category": "Smartphones", "price": 154999, "mrp": 176999, "rating": 4.7, "reviewCount": 3190, "assured": true, "dealTag": "Exclusive Fold", "deliveryText": "Free delivery by Tomorrow", "stock": 6, "seller": "Samsung India Authorized", "variants": ["Crafted Black · 512GB", "Silver Shadow · 256GB"], "highlights": ["7.6\" Dynamic AMOLED 2X Unfolded Tablet Display", "Ultra-Slim Armor Aluminum Hinge & IP48 Rating", "Galaxy AI Interpreter, Note Assist & Sketch-to-Image", "Snapdragon 8 Gen 3 for Galaxy with Vapor Chamber"], "specs": {"Main Screen": "7.6\" 120Hz AMOLED", "RAM / Storage": "12 GB | 512 GB", "Weight": "239 g", "Warranty": "1 Year Samsung Care"}, "description": "Pocketable workstation that unfolds into a 7.6-inch cinema and multitasking canvas.", "image": IMG.phone},
+      {"id": 35, "title": "Apple MacBook Pro 14-inch M4 Pro (24GB Unified, 1TB SSD)", "brand": "Apple", "category": "Laptops & Tablets", "price": 199900, "mrp": 214900, "rating": 4.9, "reviewCount": 5640, "assured": true, "dealTag": "Pro Flagship", "deliveryText": "Free delivery by Tomorrow", "stock": 7, "seller": "Apple India Authorized", "variants": ["Space Black · 24GB/1TB", "Silver · 24GB/1TB"], "highlights": ["Apple M4 Pro (14-Core CPU, 20-Core GPU) with Ray Tracing", "14.2\" Liquid Retina XDR Nano-Texture 1600-Nit Display", "3x Thunderbolt 5 Ports, HDMI 2.1 & SDXC Card Slot", "Up to 22 Hours Battery Life & Studio 6-Speaker System"], "specs": {"Chip": "Apple M4 Pro", "Memory / SSD": "24 GB Unified | 1 TB SSD", "Display": "14.2\" Mini-LED 120Hz ProMotion", "Weight": "1.60 kg"}, "description": "Uncompromising studio-grade performance in Space Black anodized aluminum for AI engineers and filmmakers.", "image": IMG.laptop},
+      {"id": 36, "title": "Dell XPS 14 OLED (Core Ultra 7, RTX 4050, 32GB/1TB)", "brand": "Dell", "category": "Laptops & Tablets", "price": 168990, "mrp": 194990, "rating": 4.6, "reviewCount": 1980, "assured": true, "dealTag": "CNC Aluminum", "deliveryText": "Free delivery in 2 days", "stock": 8, "seller": "Dell Exclusive India", "variants": ["Platinum · 32GB/1TB", "Graphite · 32GB/1TB"], "highlights": ["14.5\" 3.2K InfinityEdge OLED Touch Display", "CNC Machined Aluminum & Gorilla Glass 3 Palm Rest", "Seamless Glass Haptic Touchpad & Capacitive Touch Bar", "Quad-Speaker Studio Sound Tuned by Jack Joseph Puig"], "specs": {"CPU": "Intel Core Ultra 7 155H", "GPU": "NVIDIA RTX 4050 6GB", "RAM / SSD": "32 GB LPDDR5x | 1 TB", "OS": "Windows 11 Pro"}, "description": "Sculpted minimalist luxury ultrabook blending an edge-to-edge 3.2K OLED panel with dedicated RTX graphics.", "image": IMG.laptop},
+      {"id": 37, "title": "Samsung Galaxy Tab S10 Ultra 14.6-inch AMOLED (512GB + S Pen)", "brand": "Samsung", "category": "Laptops & Tablets", "price": 108999, "mrp": 124999, "rating": 4.8, "reviewCount": 2740, "assured": true, "dealTag": "S Pen Included", "deliveryText": "Free delivery by Tomorrow", "stock": 12, "seller": "Samsung India Authorized", "variants": ["Moonstone Gray · 512GB", "Platinum Silver · 256GB"], "highlights": ["Massive 14.6\" Dynamic AMOLED 2X Anti-Reflection Screen", "IP68 Water-Resistant Tablet & Magnetic S Pen in Box", "11,200 mAh Battery with 45W Super Fast Charging", "Samsung DeX Desktop Mode for Laptop-Class Productivity"], "specs": {"Display": "14.6\" 120Hz AMOLED", "RAM / Storage": "12 GB | 512 GB + microSD", "Thickness": "5.4 mm Ultra-Thin", "Warranty": "1 Year Official"}, "description": "The largest, thinnest pro Android tablet crafted for digital illustrators, architects, and portable cinema.", "image": IMG.laptop},
+      {"id": 38, "title": "Bose QuietComfort Ultra Wireless Spatial ANC Headphones", "brand": "Bose", "category": "Audio & Wearables", "price": 29990, "mrp": 35900, "rating": 4.7, "reviewCount": 8910, "assured": true, "dealTag": "Immersive Audio", "deliveryText": "Free delivery by Tomorrow", "stock": 17, "seller": "Bose India Official", "variants": ["Black · Spatial ANC", "White Smoke · Spatial ANC", "Sandstone Limited"], "highlights": ["World-Class CustomTune Noise Cancellation", "Breakthrough Bose Immersive Spatial Audio Mode", "24 Hours Battery Life & Luxe Protein-Leather Cushions", "Snapdragon Sound + aptX Adaptive Lossless Support"], "specs": {"Battery": "24 Hours", "Connectivity": "Bluetooth 5.3 Multipoint", "Weight": "252 g", "Warranty": "1 Year Bose India"}, "description": "Acoustic luxury that calibrates noise cancellation and spatial staging to the exact shape of your ears.", "image": IMG.audio},
+      {"id": 39, "title": "Garmin Fenix 8 Sapphire Solar Titanium Multisport Watch (47mm)", "brand": "Garmin", "category": "Audio & Wearables", "price": 94990, "mrp": 104990, "rating": 4.9, "reviewCount": 1460, "assured": true, "dealTag": "Expedition Grade", "deliveryText": "Free delivery in 2 days", "stock": 5, "seller": "Garmin India Authorized", "variants": ["Carbon Gray DLC Titanium", "Natural Titanium · Chestnut Leather"], "highlights": ["Scratch-Resistant Power Sapphire Solar Charging Lens", "Built-In LED Flashlight, Dive-Rated 40m & Speaker/Mic", "Up to 21 Days Smartwatch Battery with Solar Boost", "Multi-Band SatIQ GPS & Preloaded TopoActive Maps"], "specs": {"Bezel": "Grade 5 Titanium", "Water Rating": "10 ATM / 40m Dive", "Battery": "Up to 21 Days", "Warranty": "2 Years Garmin India"}, "description": "Precision Swiss-inspired adventure timepiece with solar sapphire endurance and offline topographical maps.", "image": IMG.audio},
+      {"id": 40, "title": "Sennheiser Momentum 4 Wireless Audiophile Headphones (60H)", "brand": "Sennheiser", "category": "Audio & Wearables", "price": 22990, "mrp": 34990, "rating": 4.7, "reviewCount": 11320, "assured": true, "dealTag": "34% Off", "deliveryText": "Free delivery by Tomorrow", "stock": 21, "seller": "Sennheiser Official", "variants": ["Graphite Black", "Special Edition Copper", "Denim"], "highlights": ["42mm Audiophile-Grade German Transducer System", "Class-Leading 60 Hours Playback on a Single Charge", "Adaptive Noise Cancellation & Transparency Mode", "Smart Pause, Auto On/Off & Custom EQ via Smart Control"], "specs": {"Driver": "42mm Dynamic", "Battery": "60 Hours ANC ON", "Codecs": "aptX Adaptive, AAC, SBC", "Warranty": "2 Years Global"}, "description": "Signature German acoustic fidelity paired with marathon 60-hour battery life for effortless long-haul travel.", "image": IMG.audio},
+      {"id": 41, "title": "Ray-Ban Meta Wayfarer Smart Polarized Sunglasses (Matte Black)", "brand": "Ray-Ban", "category": "Fashion & Footwear", "price": 29900, "mrp": 34900, "rating": 4.7, "reviewCount": 5120, "assured": true, "dealTag": "Smart Luxury", "deliveryText": "Free delivery by Tomorrow", "stock": 14, "seller": "Luxottica India Official", "variants": ["Matte Black · Polarized G15", "Warm Stone · Transitions"], "highlights": ["Iconic Wayfarer Silhouette with Built-in 12MP POV Camera", "Discreet Open-Ear Directional Spatial Speakers", "5-Mic Array for Crisp Calls & Voice Assistant", "Slim Leather Charging Case Provides 36 Hours Total Use"], "specs": {"Frame": "Injected Nylon Matte Black", "Lens": "Polarized UV400", "Storage": "32 GB Internal", "Warranty": "2 Years Luxottica"}, "description": "Timeless Ray-Ban craftsmanship reimagined with invisible open-ear audio and hands-free 12MP capture.", "image": IMG.fashion},
+      {"id": 42, "title": "Tissot PRX Powermatic 80 Automatic Swiss Watch (Ice Blue, 40mm)", "brand": "Tissot", "category": "Fashion & Footwear", "price": 62500, "mrp": 67500, "rating": 4.9, "reviewCount": 3240, "assured": true, "dealTag": "Swiss Automatic", "deliveryText": "Free insured delivery in 2 days", "stock": 6, "seller": "Ethos Watch Boutiques", "variants": ["Ice Blue Waffle Dial · 40mm", "Deep Navy Dial · 40mm", "Emerald Green · 40mm"], "highlights": ["Swiss Powermatic 80 Automatic Movement (80-Hr Power Reserve)", "Iconic 1978 Integrated Brushed Stainless Steel Bracelet", "Scratch-Resistant Sapphire Crystal with Exhibition Caseback", "100m Water Resistance & Anti-Magnetic Nivachron Spring"], "specs": {"Origin": "Swiss Made", "Case": "40mm 316L Stainless Steel", "Movement": "Automatic Mechanical", "Warranty": "2 Years International"}, "description": "Cult-favorite integrated-bracelet Swiss automatic dress watch with a mesmerizing waffle-textured Ice Blue dial.", "image": IMG.fashion},
+      {"id": 43, "title": "On Cloudmonster 2 Max-Cushion Swiss Running Shoes (Undyed White)", "brand": "On Running", "category": "Fashion & Footwear", "price": 16999, "mrp": 19999, "rating": 4.8, "reviewCount": 4890, "assured": true, "dealTag": "Swiss Engineered", "deliveryText": "Free delivery by Tomorrow", "stock": 19, "seller": "On Running India", "variants": ["UK 8 · Undyed White/Flame", "UK 9 · Undyed White/Flame", "UK 10 · Triple Black"], "highlights": ["Biggest CloudTec Cushioning Ever for Explosive Energy Return", "Dual-Density Helion Superfoam + Nylon-Blend Speedboard", "Breathable Recycled Mesh Upper with Plush Tongue", "Engineered in Zurich for Road Marathons & All-Day Comfort"], "specs": {"Weight": "295 g", "Drop": "6mm", "Midsole": "Helion Superfoam", "Exchange": "14 Days Free Exchange"}, "description": "Maximalist Swiss-engineered cushioning that turns harsh city pavement into effortless forward momentum.", "image": IMG.fashion},
+      {"id": 44, "title": "Coach Tabby 26 Quilted Nappa Leather Shoulder Bag (Chalk/Brass)", "brand": "Coach", "category": "Fashion & Footwear", "price": 42900, "mrp": 49500, "rating": 4.8, "reviewCount": 2180, "assured": true, "dealTag": "Luxury Atelier", "deliveryText": "Free luxury gift-box delivery", "stock": 7, "seller": "Coach India Boutique", "variants": ["Chalk / Brass", "Black / Brass", "Warm Taupe"], "highlights": ["Plush Quilted Nappa Leather with Signature Brass C Hardware", "Convertible Leather-Woven Chain Strap (Shoulder or Crossbody)", "Organized Multi-Compartment Interior with Zip Pocket", "Includes Authentic Dust Bag & Care Certificate"], "specs": {"Material": "100% Genuine Nappa Leather", "Dimensions": "26 × 14 × 8 cm", "Hardware": "Brushed Brass", "Authenticity": "100% Brand Verified"}, "description": "Modern archival silhouette crafted in buttery quilted Nappa leather with signature sculptural hardware.", "image": IMG.fashion},
+      {"id": 45, "title": "Dyson Airwrap i.d. Multi-Styler & Dryer (Ceramic Patina/Topaz)", "brand": "Dyson", "category": "Beauty & Personal Care", "price": 45900, "mrp": 49900, "rating": 4.8, "reviewCount": 14620, "assured": true, "dealTag": "Bestseller", "deliveryText": "Free delivery by Tomorrow", "stock": 13, "seller": "Dyson India Official", "variants": ["Ceramic Patina / Topaz", "Strawberry Bronze / Blush Pink"], "highlights": ["Bluetooth-Enabled Personalized Curling Sequence via MyDyson", "Styles with Coanda Airflow — Zero Extreme Heat Damage", "Includes Conical Barrel, Dryer+Flyaway Smoother & Brushes", "Presentation Case Included with 2-Year Dyson Warranty"], "specs": {"Power": "1300W Digital Motor V9", "Heat Control": "Measures Temp 40x/sec", "Attachments": "6 Precision Attachments", "Warranty": "2 Years Dyson"}, "description": "Intelligent air-styling system that curls, shapes, and smooths hair effortlessly without extreme heat.", "image": IMG.appliance},
+      {"id": 46, "title": "Dior Sauvage Eau de Parfum 100ml (Refillable Luxury Flacon)", "brand": "Dior", "category": "Beauty & Personal Care", "price": 12450, "mrp": 13900, "rating": 4.9, "reviewCount": 18450, "assured": true, "dealTag": "Iconic Scent", "deliveryText": "Free delivery by Tomorrow", "stock": 26, "seller": "Maison Luxe India", "variants": ["100 ml Eau de Parfum", "60 ml Eau de Parfum"], "highlights": ["Top Notes: Calabrian Bergamot & Sichuan Pepper", "Heart & Base: Star Anise, Nutmeg & Papua New Guinean Vanilla", "Long-Lasting 10+ Hour Magnetic Projection", "100% Authentic Sealed Imported Flacon with Batch Code"], "specs": {"Concentration": "Eau de Parfum", "Volume": "100 ml", "Origin": "Made in France", "Bottle": "Magnetic Cap Refillable"}, "description": "Warm, nocturnal citrus-amber signature fragrance inspired by twilight desert skies.", "image": IMG.fashion},
+      {"id": 47, "title": "La Roche-Posay Anthelios UVMune 400 Invisible Fluid SPF 50+ (50ml)", "brand": "La Roche-Posay", "category": "Beauty & Personal Care", "price": 2190, "mrp": 2550, "rating": 4.7, "reviewCount": 21340, "assured": true, "dealTag": "Derm #1", "deliveryText": "Free delivery by Tomorrow", "stock": 58, "seller": "DermCare Authorized", "variants": ["50 ml Invisible Fluid", "50 ml Oil Control Gel-Cream"], "highlights": ["Patented Mexoryl 400 Filter Shields Ultra-Long UVA Rays", "Zero White Cast, Ultra-Light Non-Greasy Finish for Indian Humidity", "Sweat, Water & Sand Resistant — Safe for Sensitive Eyes", "Dermatologist Tested & Fragrance-Free Formula"], "specs": {"SPF / PA": "SPF 50+ PA++++", "Skin Type": "All / Sensitive", "Volume": "50 ml", "Origin": "France"}, "description": "Clinical-grade invisible daily sunscreen engineered to block the deepest-penetrating UVA rays with zero shine.", "image": IMG.fashion},
+      {"id": 48, "title": "Philips Sonicare DiamondClean 9000 Electric Toothbrush (Black)", "brand": "Philips", "category": "Beauty & Personal Care", "price": 14499, "mrp": 18995, "rating": 4.7, "reviewCount": 9120, "assured": true, "dealTag": "24% Off", "deliveryText": "Free delivery by Tomorrow", "stock": 24, "seller": "Philips Personal Health", "variants": ["Obsidian Black", "Rose Gold"], "highlights": ["62,000 Sonic Brush Movements/Min Removes 10x More Plaque", "4 Brushing Modes + 3 Intensities + Smart Pressure Sensor", "USB Charging Travel Case & Glass Induction Charger", "BrushSync Alerts When It's Time to Replace Brush Head"], "specs": {"Battery": "Up to 14 Days", "Modes": "Clean, White+, Gum Health, Deep Clean+", "Waterproof": "IPX7", "Warranty": "2 Years Worldwide"}, "description": "Luxury dental-care ritual combining sonic micro-fluid cleaning with sleek glass-cup induction charging.", "image": IMG.appliance},
+      {"id": 49, "title": "Herman Miller Aeron Ergonomic Remastered Office Chair (Graphite)", "brand": "Herman Miller", "category": "Home & Furniture", "price": 128900, "mrp": 149000, "rating": 4.9, "reviewCount": 4310, "assured": true, "dealTag": "Studio Icon", "deliveryText": "Free white-glove assembled delivery", "stock": 5, "seller": "Herman Miller India", "variants": ["Size B · Graphite Pellicle", "Size C · Carbon Pellicle"], "highlights": ["8Z Pellicle Breathable Suspension Mesh Eliminates Heat Buildup", "Adjustable PostureFit SL Dual-Pad Sacral & Lumbar Support", "Harmonic 2 Tilt Mechanism for Balanced Full-Day Recline", "12-Year Comprehensive Manufacturer Warranty"], "specs": {"Size": "Size B (Medium, Most Popular)", "Frame": "Die-Cast Aluminum", "Armrests": "Fully Adjustable 3D", "Warranty": "12 Years"}, "description": "The gold standard of ergonomic design—featured in MoMA's permanent collection and engineered for 12-hour creative sessions.", "image": IMG.appliance},
+      {"id": 50, "title": "SleepyCat Ultima Memory Foam Orthopedic Queen Mattress (8-inch)", "brand": "SleepyCat", "category": "Home & Furniture", "price": 19999, "mrp": 28999, "rating": 4.7, "reviewCount": 16890, "assured": true, "dealTag": "31% Off", "deliveryText": "Free delivery in 2 days · 100-Night Trial", "stock": 22, "seller": "SleepyCat Official", "variants": ["Queen 78×60 · 8-inch", "King 78×72 · 8-inch"], "highlights": ["CoolTEC Fabric Keeps Surface 4°C Cooler All Night", "DeepTouch Pressure-Relieving Gel Memory Foam Layer", "Zero Partner Disturbance & Removable Washable Zip Cover", "10-Year Warranty + 100 Nights Risk-Free Home Trial"], "specs": {"Firmness": "Medium-Firm Orthopedic", "Thickness": "8 inches", "Certification": "CertiPUR-US Certified Foam", "Warranty": "10 Years"}, "description": "Engineered for Indian summers with CoolTEC breathable knit and adaptive orthopedic spinal support.", "image": IMG.appliance},
+      {"id": 51, "title": "Philips Hue Gradient Signe Floor Lamp (16M Colors, Matter Ready)", "brand": "Philips Hue", "category": "Home & Furniture", "price": 24999, "mrp": 29999, "rating": 4.8, "reviewCount": 3610, "assured": true, "dealTag": "Ambient Luxury", "deliveryText": "Free delivery by Tomorrow", "stock": 11, "seller": "Signify Innovations India", "variants": ["Matte Black · 146cm", "Oak Wood Base · 146cm"], "highlights": ["Blends Multiple Rich Architectural Colors Simultaneously", "Ultra-Slim 146cm Minimalist Aluminum Profile", "Syncs with Music, Movies, Gaming & Sunrise Routines", "Works with Apple HomeKit, Google Home, Alexa & Matter"], "specs": {"Brightness": "2550 Lumens", "Lifespan": "25,000 Hours", "Control": "Bluetooth + Hue Bridge", "Warranty": "2 Years"}, "description": "Architectural wall-washing ambient floor lamp that transforms living spaces with seamless gradient color scenes.", "image": IMG.appliance},
+      {"id": 52, "title": "Roborock S8 MaxV Ultra AI Robot Vacuum & Auto-Wash Mop Dock", "brand": "Roborock", "category": "Home Appliances", "price": 119990, "mrp": 139990, "rating": 4.8, "reviewCount": 2840, "assured": true, "dealTag": "Hands-Free AI", "deliveryText": "Free delivery in 2 days", "stock": 8, "seller": "Roborock India Official", "variants": ["Obsidian Black · Ultra Dock", "Arctic White · Ultra Dock"], "highlights": ["10,000 Pa HyperForce Suction + FlexiArm Corner Brush", "60°C Hot Water Mop Washing, Auto-Drying & Dust Emptying", "Reactive AI 2.0 Obstacle Recognition (Avoids Cables & Pets)", "VibraRise 3.0 Sonic Mopping with Automatic Carpet Lift"], "specs": {"Suction": "10,000 Pa", "Navigation": "PreciSense LiDAR + RGB AI", "Dock": "8-in-1 RockDock Ultra", "Warranty": "2 Years Onsite"}, "description": "Flagship autonomous floor-care robot that vacuums, scrubs corners, washes its own mop in hot water, and empties itself for weeks.", "image": IMG.appliance},
+      {"id": 53, "title": "Fujifilm X100VI 40MP APS-C Compact Camera (Silver Classic)", "brand": "Fujifilm", "category": "Gaming & Cameras", "price": 159990, "mrp": 169990, "rating": 4.9, "reviewCount": 4120, "assured": true, "dealTag": "Collector's Icon", "deliveryText": "Free insured delivery in 2 days", "stock": 4, "seller": "Fujifilm India Official", "variants": ["Classic Silver", "All-Black"], "highlights": ["40.2MP X-Trans CMOS 5 HR Sensor + 6-Stop In-Body IBIS", "20 Iconic Fujifilm Film Simulations Including REALA ACE", "Razor-Sharp Fixed 23mm f/2 Lens & Hybrid Optical/EVF", "6.2K 30p 10-Bit Internal Video & Built-In 4-Stop ND Filter"], "specs": {"Sensor": "40.2 MP APS-C", "Stabilization": "5-Axis IBIS (6.0 Stops)", "Lens": "Fujinon 23mm f/2 II", "Weight": "521 g"}, "description": "The world's most sought-after street photography camera—tactile retro dials meet 40MP resolution and film-like color.", "image": IMG.gaming},
+      {"id": 54, "title": "ASUS ROG Ally X Handheld Gaming PC (24GB RAM, 1TB SSD, 80Wh)", "brand": "ASUS", "category": "Gaming & Cameras", "price": 89990, "mrp": 99990, "rating": 4.8, "reviewCount": 5230, "assured": true, "dealTag": "Portable PC", "deliveryText": "Free delivery by Tomorrow", "stock": 10, "seller": "ASUS Exclusive Store", "variants": ["Obsidian Black · 24GB/1TB"], "highlights": ["AMD Ryzen Z1 Extreme + Upgraded 24GB LPDDR5X-7500 RAM", "Doubled 80Wh Battery for Marathon AAA Portable Sessions", "7\" FHD 120Hz FreeSync Premium 500-Nit Touch Display", "Dual USB-C (USB4) & Full-Size M.2 2280 1TB SSD"], "specs": {"Processor": "AMD Ryzen Z1 Extreme", "RAM / Storage": "24 GB | 1 TB NVMe", "Battery": "80 Wh", "OS": "Windows 11 + Armoury Crate SE"}, "description": "Play your entire Steam, Xbox Game Pass, and Epic library anywhere at smooth 120Hz frame rates.", "image": IMG.gaming},
+      {"id": 55, "title": "Blue Tokai Attikan Estate Specialty Arabica Coffee Beans (1 kg)", "brand": "Blue Tokai", "category": "Grocery", "price": 1790, "mrp": 2100, "rating": 4.8, "reviewCount": 19230, "assured": true, "dealTag": "Freshly Roasted", "deliveryText": "Free delivery by Tomorrow", "stock": 85, "seller": "Blue Tokai Coffee Roasters", "variants": ["Whole Beans · 1 kg", "Espresso Grind · 500 g", "French Press · 500 g"], "highlights": ["100% Single-Estate Chikmagalur Specialty Arabica", "Tasting Notes: Dark Chocolate, Roasted Almonds & Figs", "Medium-Dark Roast — Ideal for Espresso, Moka Pot & Milk Coffee", "Roasted to Order in Small Batches with One-Way Valve Bag"], "specs": {"Origin": "Biligirirangana Hills, Karnataka", "Roast Level": "Medium Dark", "Net Weight": "1000 g", "Shelf Life": "6 Months"}, "description": "India's most loved single-estate specialty roast with velvety dark chocolate sweetness and zero bitterness.", "image": IMG.appliance},
+      {"id": 56, "title": "Lindt Excellence 70% & 85% Dark Chocolate Connoisseur Hamper (6 Bars)", "brand": "Lindt", "category": "Grocery", "price": 2499, "mrp": 3150, "rating": 4.8, "reviewCount": 11420, "assured": true, "dealTag": "Swiss Gourmet", "deliveryText": "Cool-pack delivery by Tomorrow", "stock": 62, "seller": "Gourmet World India", "variants": ["Assorted 6×100g Gift Box", "70% Cocoa 6×100g Pack"], "highlights": ["Crafted by Swiss Master Chocolatiers Since 1845", "Includes 70% Dark, 85% Dark, Sea Salt & Intense Orange", "Ethically Sourced Fine-Flavor Cocoa Beans", "Shipped in Insulated Cool-Pack Packaging"], "specs": {"Origin": "Switzerland / France", "Total Weight": "600 g (6 Bars)", "Dietary": "100% Vegetarian", "Packaging": "Luxury Gift Sleeve"}, "description": "Silky, complex Swiss dark chocolate bars crafted for refined tasting and effortless gourmet gifting.", "image": IMG.appliance},
+      {"id": 57, "title": "Yonex Astrox 99 Pro Carbon Graphite Badminton Racket (Strung)", "brand": "Yonex", "category": "Sports & Fitness", "price": 15490, "mrp": 21990, "rating": 4.8, "reviewCount": 6740, "assured": true, "dealTag": "30% Off · Pro", "deliveryText": "Free delivery by Tomorrow", "stock": 18, "seller": "Sunrise Sports Official", "variants": ["White Tiger · 4U G5", "Cherry Sunburst · 4U G5"], "highlights": ["Made in Japan with Namd High-Modulus Carbon Graphite", "Rotational Generator System for Steep, Devastating Smashes", "Power-Assist Bumper & Extra-Slim Aero Shaft", "Includes Official Yonex Full-Length Protective Bag"], "specs": {"Weight": "4U (83g)", "Balance": "Head Heavy", "Max Tension": "28 lbs", "Origin": "Made in Japan"}, "description": "Tournament-grade Japanese graphite racket engineered for explosive attacking power and crisp shuttle control.", "image": IMG.gaming},
+      {"id": 58, "title": "Theragun PRO Plus Percussive Massage Gun with Near-Infrared LED", "brand": "Therabody", "category": "Sports & Fitness", "price": 49999, "mrp": 58999, "rating": 4.8, "reviewCount": 2910, "assured": true, "dealTag": "Pro Recovery", "deliveryText": "Free delivery in 2 days", "stock": 9, "seller": "Therabody India Official", "variants": ["Matte Black · Pro Plus"], "highlights": ["16mm Deep-Tissue Percussive Therapy + Near-Infrared LED", "Integrated Heated Attachment, Vibration & Biometric Sensor", "QuietForce Brushless Motor with Built-In LCD Guided Routines", "5 Precision Attachments + Luxury Travel Case"], "specs": {"Amplitude": "16 mm", "Stall Force": "60 lbs", "Battery": "150 Mins USB-C", "Warranty": "2 Years Official"}, "description": "Multi-modal athletic recovery device uniting deep percussive therapy, heat, and infrared light in one sculptural tool.", "image": IMG.gaming},
+      {"id": 59, "title": "70mai A810 True 4K HDR Dual-Channel Dash Cam (Sony STARVIS 2)", "brand": "70mai", "category": "Automotive", "price": 18999, "mrp": 24999, "rating": 4.7, "reviewCount": 8940, "assured": true, "dealTag": "24% Off · 4K", "deliveryText": "Free delivery by Tomorrow", "stock": 29, "seller": "NexDigitron Authorized", "variants": ["Front 4K + Rear 1080p HDR", "Front 4K + Hardwire Kit"], "highlights": ["Sony STARVIS 2 IMX678 Sensor for Razor-Sharp Night License Plates", "True 4K 60fps Front + 1080p HDR Rear Dual Recording", "Built-In GPS, ADAS Lane/Collision Alerts & 24H Parking Mode", "5GHz Wi-Fi Fast App Download + Supercapacitor Heat Resistance"], "specs": {"Sensor": "Sony IMX678 STARVIS 2", "Resolution": "3840×2160 4K HDR", "Storage": "Up to 256GB microSD", "Warranty": "1 Year Replacement"}, "description": "Cinema-grade dual-channel car dash cam engineered for crisp night visibility and scorching Indian highway temperatures.", "image": IMG.gaming},
+      {"id": 60, "title": "Michelin Digital Programmable Tyre Inflator + Power Bank (150 PSI)", "brand": "Michelin", "category": "Automotive", "price": 4899, "mrp": 6499, "rating": 4.6, "reviewCount": 14320, "assured": true, "dealTag": "Road Essential", "deliveryText": "Free delivery by Tomorrow", "stock": 47, "seller": "Michelin Auto Official", "variants": ["Cordless Rechargeable · 150 PSI", "12V Wired Heavy Duty"], "highlights": ["Auto-Stop Digital Pressure Preset (PSI / BAR / kPa)", "Inflates a Car Tyre from 0 to 35 PSI in Under 3.5 Minutes", "Built-In Ultra-Bright LED Emergency Torch & USB Power Bank", "Compact Trunk-Friendly Body with Brass Screw-On Valve"], "specs": {"Max Pressure": "150 PSI", "Accuracy": "±1 PSI Digital Gauge", "Power": "USB-C Rechargeable", "Warranty": "2 Years Michelin"}, "description": "Precision portable tyre inflator with auto-shutoff digital gauge and built-in emergency light for worry-free road trips.", "image": IMG.gaming}
+    ];
+
+    const COUPONS = {
+      CODEALPHA10: { type: "percent", value: 10, maxDiscount: 5000, label: "10% off up to ₹5,000" },
+      FESTIVE500: { type: "flat", value: 500, minSubtotal: 2500, label: "Flat ₹500 off (min ₹2,500)" },
+      WELCOME20: { type: "percent", value: 20, maxDiscount: 3000, label: "20% off up to ₹3,000" }
+    };
+
+    // ==================== APPLICATION STATE ====================
+    const state = {
+      category: "All",
+      search: "",
+      maxPrice: 210000,
+      minRating: 0,
+      selectedBrands: new Set(),
+      assuredOnly: false,
+      sort: "popular",
+      wishlistOnly: false,
+      cart: [
+        { productId: 11, variant: "Matte Black", quantity: 1 }
+      ],
+      savedForLater: [],
+      wishlist: new Set([1, 6, 24]),
+      appliedCoupon: "",
+      user: null,
+      usersDb: [
+        { name: "Aarav Patel", email: "demo@shopkart.in", password: "CodeAlpha@123", phone: "9820112233", city: "Mumbai", pincode: "400091" }
+      ],
+      orders: [
+        {
+          orderNumber: "SK-2026-481920",
+          status: "Shipped",
+          paymentMethod: "UPI / GPay",
+          shipping: { name: "Aarav Patel", phone: "9820112233", address: "402 Sea Breeze, Borivali West", city: "Mumbai", pincode: "400091" },
+          subtotal: 19990,
+          discount: 1999,
+          deliveryFee: 0,
+          total: 17991,
+          couponCode: "CODEALPHA10",
+          createdAt: "20 Dec 2026, 04:15 PM",
+          items: [
+            { productId: 12, title: "Apple AirPods Pro (2nd Gen, USB-C MagSafe Charging Case)", variant: "White · USB-C MagSafe", price: 19990, quantity: 1, image: IMG.audio }
+          ]
+        }
+      ],
+      reviewsByProduct: {
+        1: [
+          { userName: "Aarav Sharma", rating: 5, title: "Absolute flagship perfection", comment: "Desert Titanium looks stunning in person. Battery easily lasts a full heavy workday and 5x telephoto is razor sharp.", date: "18 Dec 2026" },
+          { userName: "Priya Nair", rating: 5, title: "Open-box delivery was super smooth", comment: "Arrived next morning in Mumbai with seal verification. Seamless upgrade from iPhone 13.", date: "14 Dec 2026" }
+        ],
+        6: [
+          { userName: "Rohan Deshmukh", rating: 5, title: "Best developer laptop in this price", comment: "M4 with 16GB unified memory handles Docker, VS Code, and 40 Chrome tabs without even getting warm.", date: "16 Dec 2026" }
+        ],
+        11: [
+          { userName: "Sneha Kulkarni", rating: 5, title: "Unmatched noise cancellation", comment: "Blocks out Mumbai local train and flight cabin noise completely. Worth every rupee during the sale!", date: "19 Dec 2026" }
+        ],
+        24: [
+          { userName: "Kabir Mehta", rating: 5, title: "Compact beast, whisper quiet", comment: "1TB storage out of the box is a huge relief. Spider-Man 2 looks unreal at 4K 60fps.", date: "12 Dec 2026" }
+        ]
+      },
+      location: { city: "Mumbai", pincode: "400091" },
+      heroIndex: 0,
+      heroIntervalId: null,
+      countdownIntervalId: null,
+      activeModalProductId: null,
+      selectedVariant: "",
+      page: 1,
+      pageSize: 24,
+      apiSynced: false,
+      apiCount: 0
+    };
+
+    // Persist & hydrate light state safely
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem("shopkart_plus_state_v1");
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.cart)) state.cart = parsed.cart;
+        if (Array.isArray(parsed.wishlist)) state.wishlist = new Set(parsed.wishlist);
+        if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
+        if (parsed.user) state.user = parsed.user;
+        if (parsed.location) state.location = parsed.location;
+      } catch (_) {}
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem("shopkart_plus_state_v1", JSON.stringify({
+          cart: state.cart,
+          wishlist: Array.from(state.wishlist),
+          orders: state.orders,
+          user: state.user,
+          location: state.location
+        }));
+      } catch (_) {}
+    }
+
+    // ==================== HELPERS ====================
+    const formatINR = (num) => "₹" + Number(num || 0).toLocaleString("en-IN");
+    const discountPct = (price, mrp) => mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+    const getProduct = (id) => PRODUCTS.find((p) => p.id === Number(id));
+    const escapeHtml = (str) => String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const bg = type === "success" ? "bg-emerald-700" : type === "error" ? "bg-rose-600" : "bg-slate-900";
+      toast.className = `toast-enter pointer-events-auto ${bg} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center justify-between gap-2`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.2s";
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function computeCartTotals() {
+      let mrpTotal = 0;
+      let subtotal = 0;
+      let itemCount = 0;
+      state.cart.forEach((item) => {
+        const p = getProduct(item.productId);
+        if (!p) return;
+        mrpTotal += p.mrp * item.quantity;
+        subtotal += p.price * item.quantity;
+        itemCount += item.quantity;
+      });
+      const productSavings = Math.max(0, mrpTotal - subtotal);
+      let couponDiscount = 0;
+      const code = state.appliedCoupon.toUpperCase().trim();
+      if (COUPONS[code] && subtotal > 0) {
+        const c = COUPONS[code];
+        if (c.type === "percent") {
+          couponDiscount = Math.min(Math.round((subtotal * c.value) / 100), c.maxDiscount);
+        } else if (!c.minSubtotal || subtotal >= c.minSubtotal) {
+          couponDiscount = c.value;
+        }
+      }
+      const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 49;
+      const total = Math.max(0, subtotal - couponDiscount + deliveryFee);
+      return { mrpTotal, subtotal, productSavings, couponDiscount, deliveryFee, total, itemCount, totalSavings: productSavings + couponDiscount };
+    }
+
+    // ==================== FILTERING & SORTING ====================
+    function getFilteredProducts() {
+      return PRODUCTS.filter((p) => {
+        if (state.wishlistOnly && !state.wishlist.has(p.id)) return false;
+        if (state.category !== "All" && p.category !== state.category) return false;
+        if (p.price > state.maxPrice) return false;
+        if (p.rating < state.minRating) return false;
+        if (state.assuredOnly && !p.assured) return false;
+        if (state.selectedBrands.size > 0 && !state.selectedBrands.has(p.brand)) return false;
+        if (state.search.trim()) {
+          const q = state.search.toLowerCase().trim();
+          const hay = `${p.title} ${p.brand} ${p.category} ${p.description}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        if (state.sort === "price_asc") return a.price - b.price;
+        if (state.sort === "price_desc") return b.price - a.price;
+        if (state.sort === "rating") return b.rating - a.rating || b.reviewCount - a.reviewCount;
+        if (state.sort === "discount") return discountPct(b.price, b.mrp) - discountPct(a.price, a.mrp);
+        return b.reviewCount - a.reviewCount;
+      });
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderHeaderBadges() {
+      const { itemCount } = computeCartTotals();
+      document.getElementById("cartBadge").textContent = itemCount;
+      document.getElementById("drawerCartCount").textContent = `(${itemCount})`;
+
+      const wb = document.getElementById("wishlistBadge");
+      wb.textContent = state.wishlist.size;
+      wb.classList.toggle("hidden", state.wishlist.size === 0);
+
+      const ob = document.getElementById("ordersBadge");
+      ob.textContent = state.orders.length;
+      ob.classList.toggle("hidden", state.orders.length === 0);
+
+      document.getElementById("accountBtnLabel").textContent = state.user ? `Hi, ${state.user.name.split(" ")[0]}` : "Sign In";
+      document.getElementById("headerLocationText").textContent = `${state.location.city} ${state.location.pincode}`;
+    }
+
+    function renderCategoryStrip() {
+      const strip = document.getElementById("categoryStrip");
+      strip.innerHTML = CATEGORIES.map((c) => {
+        const active = !state.wishlistOnly && state.category === c.id;
+        return `
+          <button type="button" data-cat="${escapeHtml(c.id)}"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+              active ? "bg-slate-950 text-amber-300 shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+            }">
+            <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i>
+            <span>${escapeHtml(c.label)}</span>
+          </button>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    function renderBrandFilters() {
+      const brands = Array.from(new Set(PRODUCTS.map((p) => p.brand))).sort();
+      const container = document.getElementById("brandFilterList");
+      container.innerHTML = brands.map((b) => {
+        const checked = state.selectedBrands.has(b) ? "checked" : "";
+        const count = PRODUCTS.filter((p) => p.brand === b).length;
+        return `
+          <label class="flex items-center justify-between cursor-pointer hover:text-blue-700 py-0.5">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" data-brand="${escapeHtml(b)}" ${checked} class="brand-checkbox accent-blue-600 rounded" />
+              <span class="font-medium text-slate-700">${escapeHtml(b)}</span>
+            </span>
+            <span class="text-[11px] text-slate-400">(${count})</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderFlashDeals() {
+      const topDeals = [...PRODUCTS]
+        .sort((a, b) => discountPct(b.price, b.mrp) - discountPct(a.price, a.mrp))
+        .slice(0, 6);
+
+      document.getElementById("flashDealsGrid").innerHTML = topDeals.map((p) => {
+        const pct = discountPct(p.price, p.mrp);
+        return `
+          <button type="button" data-open-product="${p.id}"
+            class="group text-left bg-slate-50 hover:bg-blue-50/50 border border-slate-200/80 rounded-xl p-2.5 transition flex flex-col justify-between">
+            <div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-white mb-2">
+              <img src="${p.image}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-1.5 left-1.5 bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">
+                ${pct}% OFF
+              </span>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug">${escapeHtml(p.title)}</div>
+              <div class="mt-1.5 flex items-baseline gap-1.5">
+                <span class="text-sm font-extrabold text-slate-950">${formatINR(p.price)}</span>
+                <span class="text-[11px] text-slate-400 line-through">${formatINR(p.mrp)}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderActiveFilterChips() {
+      const container = document.getElementById("activeFilterChips");
+      const chips = [];
+      if (state.wishlistOnly) chips.push({ label: "Wishlist Only", key: "wishlist" });
+      if (state.category !== "All") chips.push({ label: `Category: ${state.category}`, key: "category" });
+      if (state.search.trim()) chips.push({ label: `Search: "${state.search.trim()}"`, key: "search" });
+      if (state.maxPrice < 210000) chips.push({ label: `Under ${formatINR(state.maxPrice)}`, key: "price" });
+      if (state.minRating > 0) chips.push({ label: `${state.minRating}★ & above`, key: "rating" });
+      if (state.assuredOnly) chips.push({ label: "ShopKart Assured", key: "assured" });
+      state.selectedBrands.forEach((b) => chips.push({ label: `Brand: ${b}`, key: `brand:${b}` }));
+
+      if (chips.length === 0) {
+        container.classList.add("hidden");
+        container.innerHTML = "";
+        return;
+      }
+      container.classList.remove("hidden");
+      container.innerHTML = chips.map((c) => `
+        <button type="button" data-remove-chip="${escapeHtml(c.key)}"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-100 transition">
+          <span>${escapeHtml(c.label)}</span>
+          <i data-lucide="x" class="w-3 h-3"></i>
+        </button>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function renderProductGrid() {
+      const list = getFilteredProducts();
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyState");
+
+      const heading = state.wishlistOnly
+        ? "My Saved Wishlist"
+        : state.search.trim()
+        ? `Search results for "${state.search.trim()}"`
+        : state.category === "All"
+        ? "All Curated Products"
+        : state.category;
+
+      document.getElementById("catalogHeading").textContent = heading;
+      document.getElementById("catalogSubheading").textContent = `Showing ${list.length} of ${PRODUCTS.length} products`;
+      document.getElementById("mobileResultCount").textContent = `${list.length} items`;
+
+      // Hide hero & flash deals when actively searching or viewing wishlist for focused browsing
+      const focusedMode = Boolean(state.search.trim() || state.wishlistOnly);
+      document.getElementById("heroSection").classList.toggle("hidden", focusedMode);
+      document.getElementById("flashDealsSection").classList.toggle("hidden", focusedMode);
+
+      renderActiveFilterChips();
+
+      if (list.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        document.getElementById("paginationBar").classList.add("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      const totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      const startIdx = (state.page - 1) * state.pageSize;
+      const pageItems = list.slice(startIdx, startIdx + state.pageSize);
+      renderPaginationBar(list.length, totalPages);
+
+      grid.innerHTML = pageItems.map((p) => {
+        const pct = discountPct(p.price, p.mrp);
+        const isWished = state.wishlist.has(p.id);
+        const inCart = state.cart.some((c) => c.productId === p.id);
+        const fbImg = getFallbackImage(p.category);
+        return `
+          <article class="product-card bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col justify-between">
+            <div>
+              <!-- Image Header -->
+              <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden cursor-pointer" data-open-product="${p.id}">
+                <img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy" data-fallback="${fbImg}" class="catalog-img w-full h-full object-cover hover:scale-105 transition duration-300" />
+                ${p.dealTag ? `<span class="absolute top-2.5 left-2.5 bg-slate-900/85 text-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-md backdrop-blur-xs">${escapeHtml(p.dealTag)}</span>` : ""}
+                <button type="button" data-toggle-wish="${p.id}" aria-label="Toggle wishlist"
+                  class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow-sm flex items-center justify-center transition ${isWished ? "text-rose-500" : "text-slate-400 hover:text-rose-500"}">
+                  <i data-lucide="heart" class="w-4 h-4 ${isWished ? "fill-rose-500" : ""}"></i>
+                </button>
+              </div>
+
+              <!-- Card Body -->
+              <div class="p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(p.brand)}</span>
+                  ${p.assured ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">✓ Assured</span>` : ""}
+                </div>
+
+                <h3 data-open-product="${p.id}" class="cursor-pointer text-sm font-bold text-slate-900 hover:text-blue-700 line-clamp-2 leading-snug min-h-[2.5rem]">
+                  ${escapeHtml(p.title)}
+                </h3>
+
+                <!-- Rating Row -->
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-0.5 bg-emerald-700 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">
+                    ${p.rating.toFixed(1)} ★
+                  </span>
+                  <span class="text-xs text-slate-500 font-medium">(${p.reviewCount.toLocaleString("en-IN")})</span>
+                </div>
+
+                <!-- Price Row -->
+                <div class="flex items-baseline flex-wrap gap-2 pt-0.5">
+                  <span class="text-lg font-extrabold text-slate-950">${formatINR(p.price)}</span>
+                  <span class="text-xs text-slate-400 line-through">${formatINR(p.mrp)}</span>
+                  ${pct > 0 ? `<span class="text-xs font-extrabold text-emerald-700">${pct}% off</span>` : ""}
+                </div>
+
+                <div class="text-[11px] text-slate-500 flex items-center gap-1">
+                  <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                  <span class="truncate">${escapeHtml(p.deliveryText)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="px-3.5 pb-3.5 pt-1 flex items-center gap-2">
+              <button type="button" data-quick-cart="${p.id}"
+                class="flex-1 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
+                  inCart
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                    : "bg-slate-950 hover:bg-slate-800 text-amber-300 shadow-xs"
+                }">
+                <i data-lucide="${inCart ? "check" : "shopping-bag"}" class="w-3.5 h-3.5"></i>
+                <span>${inCart ? "In Bag · Add +1" : "Add to Bag"}</span>
+              </button>
+              <button type="button" data-open-product="${p.id}"
+                class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+                Details
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // ==================== PRODUCT DETAILS MODAL ====================
+    function openProductModal(productId) {
+      const p = getProduct(productId);
+      if (!p) return;
+      state.activeModalProductId = p.id;
+      state.selectedVariant = p.variants[0] || "Standard";
+      renderProductModalContent(p);
+      document.getElementById("productModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function renderProductModalContent(p) {
+      const pct = discountPct(p.price, p.mrp);
+      const isWished = state.wishlist.has(p.id);
+      const emi = Math.round(p.price / 12);
+      const reviews = state.reviewsByProduct[p.id] || [];
+
+      const specsRows = Object.entries(p.specs).map(([k, v], idx) => `
+        <tr class="${idx % 2 === 0 ? "bg-slate-50" : "bg-white"}">
+          <td class="px-3 py-2 text-xs font-bold text-slate-600 w-2/5 border-b border-slate-100">${escapeHtml(k)}</td>
+          <td class="px-3 py-2 text-xs text-slate-800 border-b border-slate-100">${escapeHtml(v)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("productModalBody").innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 clear-both">
+          <!-- Left Image & Buy Buttons -->
+          <div class="md:col-span-5 space-y-4">
+            <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+              <img src="${p.image}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover" />
+              ${p.dealTag ? `<span class="absolute top-3 left-3 bg-slate-900 text-amber-300 text-xs font-extrabold px-2.5 py-1 rounded-lg">${escapeHtml(p.dealTag)}</span>` : ""}
+              <button type="button" id="modalWishBtn" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white shadow flex items-center justify-center ${isWished ? "text-rose-500" : "text-slate-400"}">
+                <i data-lucide="heart" class="w-4 h-4 ${isWished ? "fill-rose-500" : ""}"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="modalAddToCartBtn" class="py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                <i data-lucide="shopping-cart" class="w-4 h-4"></i> ADD TO CART
+              </button>
+              <button type="button" id="modalBuyNowBtn" class="py-3 rounded-xl bg-[#fb641b] hover:bg-[#e55610] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                <i data-lucide="zap" class="w-4 h-4"></i> BUY NOW
+              </button>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1.5">
+              <div class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i> <strong>Seller:</strong> ${escapeHtml(p.seller)} (4.9★)</div>
+              <div class="flex items-center gap-2"><i data-lucide="rotate-ccw" class="w-4 h-4 text-emerald-600"></i> 7 Days Service Center Replacement · GST Invoice</div>
+            </div>
+          </div>
+
+          <!-- Right Details -->
+          <div class="md:col-span-7 space-y-4">
+            <div class="text-xs text-slate-400 font-semibold">Home &rsaquo; ${escapeHtml(p.category)} &rsaquo; ${escapeHtml(p.brand)}</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">${escapeHtml(p.title)}</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(p.description)}</p>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1 bg-emerald-700 text-white text-xs font-bold px-2 py-0.5 rounded-md">${p.rating.toFixed(1)} ★</span>
+              <span class="text-xs font-semibold text-slate-500">${p.reviewCount.toLocaleString("en-IN")} Ratings &amp; ${reviews.length} Verified Reviews</span>
+              ${p.assured ? `<span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">✓ ShopKart Assured</span>` : ""}
+            </div>
+
+            <!-- Price & Savings -->
+            <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3.5 space-y-1">
+              <div class="text-[11px] font-bold text-emerald-700">Special Festival Price</div>
+              <div class="flex items-baseline flex-wrap gap-2.5">
+                <span class="text-2xl sm:text-3xl font-extrabold text-slate-950">${formatINR(p.price)}</span>
+                <span class="text-sm text-slate-400 line-through">${formatINR(p.mrp)}</span>
+                <span class="text-sm font-extrabold text-emerald-700">${pct}% off</span>
+              </div>
+              <div class="text-xs text-slate-600">No-Cost EMI starts at <strong>${formatINR(emi)}/month</strong> · Inclusive of all taxes</div>
+            </div>
+
+            <!-- Bank Offers -->
+            <div class="space-y-1.5 text-xs text-slate-700">
+              <div class="font-extrabold text-slate-900 text-sm">Available Offers</div>
+              <div class="flex items-start gap-2"><span class="text-emerald-600 font-bold">🏷️</span> <span><strong>Bank Offer:</strong> 10% Instant Discount on HDFC &amp; ICICI Credit Cards</span></div>
+              <div class="flex items-start gap-2"><span class="text-emerald-600 font-bold">🏷️</span> <span><strong>Promo Code:</strong> Apply <code class="bg-amber-100 text-amber-900 font-bold px-1.5 py-0.5 rounded">CODEALPHA10</code> at checkout for extra 10% off</span></div>
+            </div>
+
+            <!-- Variant Selector -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Select Variant / Configuration</div>
+              <div class="flex flex-wrap gap-2">
+                ${p.variants.map((v) => `
+                  <button type="button" data-variant="${escapeHtml(v)}"
+                    class="variant-pill px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                      state.selectedVariant === v
+                        ? "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600"
+                        : "border-slate-200 text-slate-700 hover:border-slate-400"
+                    }">${escapeHtml(v)}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Pincode Delivery Checker -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-blue-600"></i> Delivery Check
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <input id="modalPinInput" type="text" maxlength="6" value="${escapeHtml(state.location.pincode)}" class="w-24 px-2.5 py-1 text-xs font-bold border border-slate-300 rounded-lg bg-white" />
+                  <button type="button" id="modalPinCheckBtn" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Check</button>
+                </div>
+              </div>
+              <div id="modalPinStatus" class="text-xs text-emerald-700 font-semibold">
+                ✓ ${escapeHtml(p.deliveryText)} to ${escapeHtml(state.location.pincode)} · Cash on Delivery available
+              </div>
+            </div>
+
+            <!-- Highlights -->
+            <div class="space-y-1.5">
+              <div class="text-sm font-extrabold text-slate-900">Key Highlights</div>
+              <ul class="list-disc pl-5 text-xs text-slate-700 space-y-1">
+                ${p.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+              </ul>
+            </div>
+
+            <!-- Specifications Table -->
+            <div class="space-y-1.5">
+              <div class="text-sm font-extrabold text-slate-900">Technical Specifications</div>
+              <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                  <tbody>${specsRows}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Customer Reviews -->
+            <div class="space-y-3 pt-2 border-t border-slate-200">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-extrabold text-slate-900">Verified Customer Reviews (${reviews.length})</div>
+              </div>
+              <div class="space-y-2.5">
+                ${reviews.length ? reviews.map((r) => `
+                  <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-1">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <span class="bg-emerald-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">${r.rating} ★</span>
+                        <span class="text-xs font-bold text-slate-900">${escapeHtml(r.title)}</span>
+                      </div>
+                      <span class="text-[11px] text-slate-400">${escapeHtml(r.date)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600">${escapeHtml(r.comment)}</p>
+                    <div class="text-[11px] text-slate-400 font-medium">${escapeHtml(r.userName)} · ✓ Certified Buyer</div>
+                  </div>
+                `).join("") : `<p class="text-xs text-slate-500">Be the first to review this product!</p>`}
+              </div>
+
+              <!-- Add Review Form -->
+              <form id="addReviewForm" class="bg-blue-50/60 border border-blue-100 rounded-xl p-3.5 space-y-2.5">
+                <div class="text-xs font-extrabold text-slate-800">Write a Customer Review</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select id="reviewRating" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                    <option value="5">5 ★ — Excellent</option>
+                    <option value="4">4 ★ — Very Good</option>
+                    <option value="3">3 ★ — Average</option>
+                    <option value="2">2 ★ — Poor</option>
+                    <option value="1">1 ★ — Bad</option>
+                  </select>
+                  <input id="reviewTitle" type="text" required placeholder="Review headline" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                </div>
+                <textarea id="reviewComment" rows="2" required placeholder="Share your experience with this product..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"></textarea>
+                <button type="submit" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                  Submit Review
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+
+      // Wire modal-specific listeners
+      document.querySelectorAll(".variant-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedVariant = btn.dataset.variant;
+          renderProductModalContent(p);
+        });
+      });
+
+      document.getElementById("modalWishBtn").addEventListener("click", () => {
+        toggleWishlist(p.id);
+        renderProductModalContent(p);
+      });
+
+      document.getElementById("modalAddToCartBtn").addEventListener("click", () => {
+        addToCart(p.id, state.selectedVariant, 1);
+      });
+
+      document.getElementById("modalBuyNowBtn").addEventListener("click", () => {
+        addToCart(p.id, state.selectedVariant, 1, false);
+        closeProductModal();
+        openCheckoutModal();
+      });
+
+      document.getElementById("modalPinCheckBtn").addEventListener("click", () => {
+        const pin = document.getElementById("modalPinInput").value.trim();
+        const status = document.getElementById("modalPinStatus");
+        if (!/^[1-9][0-9]{5}$/.test(pin)) {
+          status.className = "text-xs text-rose-600 font-semibold";
+          status.textContent = "Please enter a valid 6-digit Indian pincode.";
+          return;
+        }
+        state.location.pincode = pin;
+        savePersistedState();
+        renderHeaderBadges();
+        status.className = "text-xs text-emerald-700 font-semibold";
+        status.textContent = `✓ Express delivery available to ${pin} by Tomorrow · Open-Box Delivery eligible`;
+      });
+
+      document.getElementById("addReviewForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rating = Number(document.getElementById("reviewRating").value);
+        const title = document.getElementById("reviewTitle").value.trim();
+        const comment = document.getElementById("reviewComment").value.trim();
+        if (!title || !comment) return;
+        if (!state.reviewsByProduct[p.id]) state.reviewsByProduct[p.id] = [];
+        state.reviewsByProduct[p.id].unshift({
+          userName: state.user ? state.user.name : "Guest Shopper",
+          rating,
+          title,
+          comment,
+          date: "Today"
+        });
+        p.reviewCount += 1;
+        showToast("Thanks! Your review has been posted.", "success");
+        renderProductModalContent(p);
+        renderProductGrid();
+      });
+    }
+
+    function closeProductModal() {
+      document.getElementById("productModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // ==================== CART & WISHLIST LOGIC ====================
+    function addToCart(productId, variant = "", qty = 1, notify = true) {
+      const p = getProduct(productId);
+      if (!p) return;
+      const chosenVariant = variant || p.variants[0] || "Standard";
+      const existing = state.cart.find((c) => c.productId === p.id && c.variant === chosenVariant);
+      if (existing) {
+        existing.quantity += qty;
+      } else {
+        state.cart.unshift({ productId: p.id, variant: chosenVariant, quantity: qty });
+      }
+      savePersistedState();
+      renderHeaderBadges();
+      renderProductGrid();
+      renderCartDrawer();
+      if (notify) showToast(`Added "${p.brand} ${p.title.slice(0, 26)}..." to cart`, "success");
+    }
+
+    function updateCartQty(index, delta) {
+      const item = state.cart[index];
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) state.cart.splice(index, 1);
+      savePersistedState();
+      renderHeaderBadges();
+      renderProductGrid();
+      renderCartDrawer();
+    }
+
+    function removeCartItem(index) {
+      state.cart.splice(index, 1);
+      savePersistedState();
+      renderHeaderBadges();
+      renderProductGrid();
+      renderCartDrawer();
+      showToast("Item removed from cart");
+    }
+
+    function saveItemForLater(index) {
+      const [item] = state.cart.splice(index, 1);
+      if (item) state.savedForLater.unshift(item);
+      savePersistedState();
+      renderHeaderBadges();
+      renderProductGrid();
+      renderCartDrawer();
+      showToast("Saved for later");
+    }
+
+    function moveSavedToCart(index) {
+      const [item] = state.savedForLater.splice(index, 1);
+      if (item) addToCart(item.productId, item.variant, item.quantity, false);
+      renderCartDrawer();
+      showToast("Moved back to cart", "success");
+    }
+
+    function toggleWishlist(productId) {
+      const id = Number(productId);
+      if (state.wishlist.has(id)) {
+        state.wishlist.delete(id);
+        showToast("Removed from Wishlist");
+      } else {
+        state.wishlist.add(id);
+        showToast("Saved to Wishlist ♥", "success");
+      }
+      savePersistedState();
+      renderHeaderBadges();
+      renderProductGrid();
+    }
+
+    function renderCartDrawer() {
+      const itemsEl = document.getElementById("cartDrawerItems");
+      const footerEl = document.getElementById("cartDrawerFooter");
+      const totals = computeCartTotals();
+
+      if (state.cart.length === 0 && state.savedForLater.length === 0) {
+        itemsEl.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
+            <div class="w-16 h-16 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center">
+              <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+            </div>
+            <h4 class="font-extrabold text-slate-800">Your Cart is Empty</h4>
+            <p class="text-xs text-slate-500 max-w-xs">Explore our 32-product Flipkart &amp; Amazon-style catalog and add your favorites!</p>
+            <button type="button" id="emptyCartShopBtn" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Start Shopping</button>
+          </div>
+        `;
+        footerEl.innerHTML = "";
+        lucide.createIcons();
+        const btn = document.getElementById("emptyCartShopBtn");
+        if (btn) btn.addEventListener("click", closeCartDrawer);
+        return;
+      }
+
+      let html = "";
+      if (state.cart.length > 0) {
+        html += state.cart.map((item, idx) => {
+          const p = getProduct(item.productId);
+          if (!p) return "";
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 p-3 flex gap-3 shadow-2xs">
+              <img src="${p.image}" alt="${escapeHtml(p.title)}" class="w-20 h-20 rounded-lg object-cover shrink-0 bg-slate-100 cursor-pointer" data-cart-open="${p.id}" />
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="text-xs font-bold text-slate-900 line-clamp-2 cursor-pointer hover:text-blue-700" data-cart-open="${p.id}">${escapeHtml(p.title)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(item.variant)}</div>
+                <div class="flex items-baseline gap-2">
+                  <span class="text-sm font-extrabold text-slate-950">${formatINR(p.price * item.quantity)}</span>
+                  <span class="text-[11px] text-slate-400 line-through">${formatINR(p.mrp * item.quantity)}</span>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <div class="inline-flex items-center border border-slate-300 rounded-lg overflow-hidden">
+                    <button type="button" data-qty-dec="${idx}" class="px-2 py-0.5 text-xs font-bold hover:bg-slate-100">−</button>
+                    <span class="px-2.5 py-0.5 text-xs font-extrabold">${item.quantity}</span>
+                    <button type="button" data-qty-inc="${idx}" class="px-2 py-0.5 text-xs font-bold hover:bg-slate-100">+</button>
+                  </div>
+                  <div class="flex items-center gap-2 text-[11px] font-bold">
+                    <button type="button" data-save-later="${idx}" class="text-blue-600 hover:underline">Save</button>
+                    <button type="button" data-remove-cart="${idx}" class="text-rose-600 hover:underline">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (state.savedForLater.length > 0) {
+        html += `<div class="pt-3"><div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Saved for Later (${state.savedForLater.length})</div>`;
+        html += state.savedForLater.map((item, idx) => {
+          const p = getProduct(item.productId);
+          if (!p) return "";
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center gap-3 mb-2">
+              <img src="${p.image}" alt="" class="w-12 h-12 rounded-lg object-cover shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(p.title)}</div>
+                <div class="text-xs font-extrabold text-slate-950">${formatINR(p.price)}</div>
+              </div>
+              <button type="button" data-move-cart="${idx}" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold hover:bg-blue-100">Move to Cart</button>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      itemsEl.innerHTML = html;
+
+      // Footer: Coupon + Price Breakdown
+      footerEl.innerHTML = state.cart.length === 0 ? "" : `
+        <div class="space-y-2">
+          <div class="flex gap-1.5">
+            <input id="couponInput" type="text" value="${escapeHtml(state.appliedCoupon)}" placeholder="Promo code (e.g. CODEALPHA10)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button id="applyCouponBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Apply</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${Object.keys(COUPONS).map((code) => `
+              <button type="button" data-quick-coupon="${code}" class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-extrabold hover:bg-amber-100">${code}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-1 text-xs border-t border-slate-100 pt-2.5">
+          <div class="flex justify-between text-slate-600"><span>MRP (${totals.itemCount} item${totals.itemCount > 1 ? "s" : ""})</span><span>${formatINR(totals.mrpTotal)}</span></div>
+          <div class="flex justify-between text-emerald-700 font-semibold"><span>Catalog Discount</span><span>−${formatINR(totals.productSavings)}</span></div>
+          ${totals.couponDiscount > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Coupon (${escapeHtml(state.appliedCoupon)})</span><span>−${formatINR(totals.couponDiscount)}</span></div>` : ""}
+          <div class="flex justify-between text-slate-600"><span>Delivery Charges</span><span class="${totals.deliveryFee === 0 ? "text-emerald-700 font-bold" : ""}">${totals.deliveryFee === 0 ? "FREE" : formatINR(totals.deliveryFee)}</span></div>
+          <div class="flex justify-between text-base font-extrabold text-slate-950 pt-1.5 border-t border-slate-200">
+            <span>Total Amount</span><span>${formatINR(totals.total)}</span>
+          </div>
+          ${totals.totalSavings > 0 ? `<div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 rounded-lg px-2.5 py-1 text-center">You will save ${formatINR(totals.totalSavings)} on this order!</div>` : ""}
+        </div>
+
+        <button id="proceedCheckoutBtn" type="button" class="w-full py-3 rounded-xl bg-[#fb641b] hover:bg-[#e55610] text-white font-extrabold text-sm shadow-md transition">
+          Proceed to Checkout · ${formatINR(totals.total)}
+        </button>
+      `;
+
+      lucide.createIcons();
+
+      // Wire cart drawer controls
+      itemsEl.querySelectorAll("[data-qty-dec]").forEach((b) => b.addEventListener("click", () => updateCartQty(Number(b.dataset.qtyDec), -1)));
+      itemsEl.querySelectorAll("[data-qty-inc]").forEach((b) => b.addEventListener("click", () => updateCartQty(Number(b.dataset.qtyInc), 1)));
+      itemsEl.querySelectorAll("[data-remove-cart]").forEach((b) => b.addEventListener("click", () => removeCartItem(Number(b.dataset.removeCart))));
+      itemsEl.querySelectorAll("[data-save-later]").forEach((b) => b.addEventListener("click", () => saveItemForLater(Number(b.dataset.saveLater))));
+      itemsEl.querySelectorAll("[data-move-cart]").forEach((b) => b.addEventListener("click", () => moveSavedToCart(Number(b.dataset.moveCart))));
+      itemsEl.querySelectorAll("[data-cart-open]").forEach((el) => el.addEventListener("click", () => { closeCartDrawer(); openProductModal(el.dataset.cartOpen); }));
+
+      const applyBtn = document.getElementById("applyCouponBtn");
+      if (applyBtn) {
+        applyBtn.addEventListener("click", () => {
+          const code = document.getElementById("couponInput").value.toUpperCase().trim();
+          if (!code) {
+            state.appliedCoupon = "";
+            renderCartDrawer();
+            return;
+          }
+          if (!COUPONS[code]) {
+            showToast("Invalid coupon code. Try CODEALPHA10", "error");
+            return;
+          }
+          state.appliedCoupon = code;
+          showToast(`Coupon ${code} applied!`, "success");
+          renderCartDrawer();
+        });
+      }
+      footerEl.querySelectorAll("[data-quick-coupon]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.appliedCoupon = b.dataset.quickCoupon;
+          showToast(`Coupon ${b.dataset.quickCoupon} applied!`, "success");
+          renderCartDrawer();
+        });
+      });
+      const checkoutBtn = document.getElementById("proceedCheckoutBtn");
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener("click", () => {
+          closeCartDrawer();
+          openCheckoutModal();
+        });
+      }
+    }
+
+    function openCartDrawer() {
+      renderCartDrawer();
+      document.getElementById("cartDrawerOverlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCartDrawer() {
+      document.getElementById("cartDrawerOverlay").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // ==================== AUTH MODAL ====================
+    function openAuthModal(tab = "login") {
+      document.getElementById("authError").classList.add("hidden");
+      switchAuthTab(tab);
+      document.getElementById("authModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("authModalTitle").textContent = isLogin ? "Welcome Back" : "Create Your ShopKart Account";
+      document.getElementById("tabLogin").className = isLogin
+        ? "py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40"
+        : "py-3 text-slate-500 hover:text-slate-700";
+      document.getElementById("tabRegister").className = !isLogin
+        ? "py-3 text-blue-600 border-b-2 border-blue-600 bg-blue-50/40"
+        : "py-3 text-slate-500 hover:text-slate-700";
+    }
+
+    // ==================== CHECKOUT & ORDER PROCESSING ====================
+    function openCheckoutModal() {
+      if (state.cart.length === 0) {
+        showToast("Add items to your cart before checkout", "error");
+        return;
+      }
+      const totals = computeCartTotals();
+      const u = state.user || { name: "", phone: "", city: state.location.city, pincode: state.location.pincode };
+
+      document.getElementById("checkoutModalBody").innerHTML = `
+        <form id="checkoutForm" class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div class="md:col-span-7 space-y-4">
+            <div class="space-y-3">
+              <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">1</span>
+                Delivery Address
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Full Name</label>
+                  <input id="shipName" type="text" required value="${escapeHtml(u.name)}" placeholder="Aarav Patel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Mobile Number</label>
+                  <input id="shipPhone" type="tel" required value="${escapeHtml(u.phone)}" placeholder="9820112233" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Flat / House No., Building, Street</label>
+                <input id="shipAddress" type="text" required value="402 Sea Breeze Residency, Link Road" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">City</label>
+                  <input id="shipCity" type="text" required value="${escapeHtml(u.city || state.location.city)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Pincode</label>
+                  <input id="shipPincode" type="text" required maxlength="6" value="${escapeHtml(u.pincode || state.location.pincode)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-slate-200">
+              <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">2</span>
+                Payment Method
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                ${["UPI / GPay / PhonePe", "Credit / Debit Card", "Net Banking", "Cash on Delivery"].map((pm, idx) => `
+                  <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-blue-500 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/50">
+                    <input type="radio" name="paymentMethod" value="${pm}" ${idx === 0 ? "checked" : ""} class="accent-blue-600" />
+                    <span class="font-bold text-slate-800">${pm}</span>
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <h4 class="font-extrabold text-sm text-slate-900">Order Summary (${totals.itemCount} items)</h4>
+              <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                ${state.cart.map((item) => {
+                  const p = getProduct(item.productId);
+                  if (!p) return "";
+                  return `
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="text-slate-700 truncate flex-1">${item.quantity}× ${escapeHtml(p.title)}</span>
+                      <span class="font-bold text-slate-900 shrink-0">${formatINR(p.price * item.quantity)}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+              <div class="border-t border-slate-200 pt-2.5 space-y-1 text-xs">
+                <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>${formatINR(totals.subtotal)}</span></div>
+                ${totals.couponDiscount > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Coupon (${escapeHtml(state.appliedCoupon)})</span><span>−${formatINR(totals.couponDiscount)}</span></div>` : ""}
+                <div class="flex justify-between text-slate-600"><span>Delivery</span><span class="text-emerald-700 font-bold">${totals.deliveryFee === 0 ? "FREE" : formatINR(totals.deliveryFee)}</span></div>
+                <div class="flex justify-between text-base font-extrabold text-slate-950 pt-2 border-t border-slate-200">
+                  <span>Payable</span><span>${formatINR(totals.total)}</span>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#fb641b] hover:bg-[#e55610] text-white font-extrabold text-sm shadow-md transition">
+              Confirm &amp; Place Order
+            </button>
+          </div>
+        </form>
+      `;
+
+      document.getElementById("checkoutModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+
+      document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+        const shipping = {
+          name: document.getElementById("shipName").value.trim(),
+          phone: document.getElementById("shipPhone").value.trim(),
+          address: document.getElementById("shipAddress").value.trim(),
+          city: document.getElementById("shipCity").value.trim(),
+          pincode: document.getElementById("shipPincode").value.trim()
+        };
+        const orderNumber = `SK-2026-${Math.floor(100000 + Math.random() * 900000)}`;
+        const items = state.cart.map((c) => {
+          const p = getProduct(c.productId);
+          return { productId: p.id, title: p.title, variant: c.variant, price: p.price, quantity: c.quantity, image: p.image };
+        });
+
+        const newOrder = {
+          orderNumber,
+          status: "Confirmed",
+          paymentMethod,
+          shipping,
+          subtotal: totals.subtotal,
+          discount: totals.couponDiscount,
+          deliveryFee: totals.deliveryFee,
+          total: totals.total,
+          couponCode: state.appliedCoupon,
+          createdAt: "Just now",
+          items
+        };
+
+        state.orders.unshift(newOrder);
+        state.cart = [];
+        state.appliedCoupon = "";
+        savePersistedState();
+        renderHeaderBadges();
+        renderProductGrid();
+        renderCartDrawer();
+
+        // Show Order Confirmation inside Checkout Modal
+        document.getElementById("checkoutModalBody").innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+            </div>
+            <h4 class="text-2xl font-extrabold text-slate-900">Order Confirmed!</h4>
+            <p class="text-sm text-slate-600 max-w-md mx-auto">
+              Thank you, <strong>${escapeHtml(shipping.name)}</strong>! Your order <strong class="text-blue-700">${orderNumber}</strong> totaling <strong>${formatINR(newOrder.total)}</strong> has been placed via ${escapeHtml(paymentMethod)}.
+            </p>
+            <div class="inline-block bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-600">
+              Delivering to: <strong>${escapeHtml(shipping.address)}, ${escapeHtml(shipping.city)} - ${escapeHtml(shipping.pincode)}</strong>
+            </div>
+            <div class="flex justify-center gap-3 pt-2">
+              <button type="button" id="viewOrdersAfterCheckout" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">Track My Orders</button>
+              <button type="button" id="continueShoppingAfterCheckout" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">Continue Shopping</button>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        showToast(`Order ${orderNumber} placed successfully!`, "success");
+
+        document.getElementById("viewOrdersAfterCheckout").addEventListener("click", () => {
+          closeCheckoutModal();
+          openOrdersModal();
+        });
+        document.getElementById("continueShoppingAfterCheckout").addEventListener("click", closeCheckoutModal);
+      });
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkoutModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // ==================== MY ORDERS MODAL ====================
+    function openOrdersModal() {
+      const body = document.getElementById("ordersModalBody");
+      document.getElementById("ordersModalTitle").textContent = state.user ? `${state.user.name}'s Orders (${state.orders.length})` : `My Orders (${state.orders.length})`;
+
+      const accountBar = state.user ? `
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-extrabold text-slate-900">${escapeHtml(state.user.name)}</div>
+            <div class="text-slate-600">${escapeHtml(state.user.email)} · ${escapeHtml(state.user.city)} ${escapeHtml(state.user.pincode)}</div>
+          </div>
+          <button type="button" id="logoutFromOrdersBtn" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-700 font-bold transition">Sign Out</button>
+        </div>
+      ` : "";
+
+      if (state.orders.length === 0) {
+        body.innerHTML = accountBar + `
+          <div class="text-center py-10 space-y-2">
+            <p class="font-bold text-slate-700">No orders placed yet.</p>
+            <p class="text-xs text-slate-500">Items you purchase will appear here with live shipment tracking.</p>
+          </div>
+        `;
+      } else {
+        const stages = ["Confirmed", "Packed", "Shipped", "Delivered"];
+        body.innerHTML = accountBar + state.orders.map((o, idx) => {
+          const isCancelled = o.status === "Cancelled";
+          const stageIdx = stages.indexOf(o.status);
+          return `
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="font-extrabold text-blue-700">${escapeHtml(o.orderNumber)}</span>
+                  <span class="text-slate-500">${escapeHtml(o.createdAt)}</span>
+                  <span class="px-2 py-0.5 rounded-full font-bold ${isCancelled ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${escapeHtml(o.status)}</span>
+                </div>
+                <div class="font-extrabold text-slate-950 text-sm">${formatINR(o.total)}</div>
+              </div>
+              <div class="p-4 space-y-3">
+                ${!isCancelled ? `
+                  <div class="grid grid-cols-4 gap-1 text-[10px] font-bold text-center">
+                    ${stages.map((st, sIdx) => `
+                      <div class="space-y-1">
+                        <div class="h-1.5 rounded-full ${sIdx <= stageIdx ? "bg-emerald-500" : "bg-slate-200"}"></div>
+                        <span class="${sIdx <= stageIdx ? "text-emerald-700" : "text-slate-400"}">${st}</span>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+                <div class="space-y-2">
+                  ${o.items.map((it) => `
+                    <div class="flex items-center gap-3 text-xs">
+                      <img src="${it.image}" alt="" class="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0" />
+                      <div class="flex-1 min-w-0">
+                        <div class="font-bold text-slate-900 truncate">${escapeHtml(it.title)}</div>
+                        <div class="text-slate-500">${escapeHtml(it.variant)} · Qty: ${it.quantity}</div>
+                      </div>
+                      <div class="font-bold text-slate-900">${formatINR(it.price * it.quantity)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <span>Ship to: ${escapeHtml(o.shipping.name)}, ${escapeHtml(o.shipping.city)} ${escapeHtml(o.shipping.pincode)} · ${escapeHtml(o.paymentMethod)}</span>
+                  ${!isCancelled && o.status !== "Delivered" ? `
+                    <button type="button" data-cancel-order="${idx}" class="text-rose-600 font-bold hover:underline">Cancel Order</button>
+                  ` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("ordersModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+
+      const logoutBtn = document.getElementById("logoutFromOrdersBtn");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          state.user = null;
+          savePersistedState();
+          renderHeaderBadges();
+          closeOrdersModal();
+          showToast("Signed out successfully");
+        });
+      }
+      body.querySelectorAll("[data-cancel-order]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const o = state.orders[Number(btn.dataset.cancelOrder)];
+          if (o) {
+            o.status = "Cancelled";
+            savePersistedState();
+            showToast(`Order ${o.orderNumber} cancelled`);
+            openOrdersModal();
+          }
+        });
+      });
+    }
+
+    function closeOrdersModal() {
+      document.getElementById("ordersModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // ==================== HERO CAROUSEL & COUNTDOWN ====================
+    function setHeroSlide(idx) {
+      const slides = document.querySelectorAll(".hero-slide");
+      const dots = document.querySelectorAll(".hero-dot");
+      state.heroIndex = (idx + slides.length) % slides.length;
+      slides.forEach((el, i) => {
+        const active = i === state.heroIndex;
+        el.style.opacity = active ? "1" : "0";
+        el.style.zIndex = active ? "10" : "0";
+        el.style.pointerEvents = active ? "auto" : "none";
+      });
+      dots.forEach((d, i) => {
+        const active = i === state.heroIndex;
+        d.className = `hero-dot h-1.5 rounded-full transition-all ${active ? "w-6 bg-amber-400" : "w-2 bg-white/50"}`;
+      });
+    }
+
+    function startTimers() {
+      if (state.heroIntervalId) clearInterval(state.heroIntervalId);
+      state.heroIntervalId = setInterval(() => setHeroSlide(state.heroIndex + 1), 6500);
+
+      let remaining = 5 * 3600 + 42 * 60 + 19;
+      if (state.countdownIntervalId) clearInterval(state.countdownIntervalId);
+      state.countdownIntervalId = setInterval(() => {
+        remaining = remaining > 0 ? remaining - 1 : 6 * 3600;
+        const h = String(Math.floor(remaining / 3600)).padStart(2, "0");
+        const m = String(Math.floor((remaining % 3600) / 60)).padStart(2, "0");
+        const s = String(remaining % 60).padStart(2, "0");
+        const el = document.getElementById("dealCountdown");
+        if (el) el.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    // ==================== SEARCH AUTOCOMPLETE ====================
+    function renderSearchDropdown(query) {
+      const dd = document.getElementById("searchDropdown");
+      const q = query.toLowerCase().trim();
+      if (!q) {
+        dd.classList.add("hidden");
+        return;
+      }
+      const matches = PRODUCTS.filter((p) =>
+        `${p.title} ${p.brand} ${p.category}`.toLowerCase().includes(q)
+      ).slice(0, 6);
+
+      if (matches.length === 0) {
+        dd.innerHTML = `<div class="p-3 text-xs text-slate-500">No instant matches for "${escapeHtml(query)}"</div>`;
+      } else {
+        dd.innerHTML = matches.map((p) => `
+          <button type="button" data-suggest-id="${p.id}" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 flex items-center gap-3 border-b border-slate-100 last:border-0 transition">
+            <img src="${p.image}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 bg-slate-100" />
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.title)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(p.category)} · ${p.rating} ★</div>
+            </div>
+            <div class="text-xs font-extrabold text-blue-700 shrink-0">${formatINR(p.price)}</div>
+          </button>
+        `).join("");
+      }
+      dd.classList.remove("hidden");
+    }
+
+    function resetAllFilters() {
+      state.category = "All";
+      state.search = "";
+      state.maxPrice = 210000;
+      state.minRating = 0;
+      state.selectedBrands.clear();
+      state.assuredOnly = false;
+      state.wishlistOnly = false;
+      state.sort = "popular";
+
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      document.getElementById("priceRange").value = 210000;
+      document.getElementById("priceRangeLabel").textContent = formatINR(210000);
+      document.getElementById("assuredFilter").checked = false;
+      document.getElementById("sortSelect").value = "popular";
+      document.querySelector('input[name="minRating"][value="0"]').checked = true;
+
+      renderCategoryStrip();
+      renderBrandFilters();
+      renderProductGrid();
+    }
+
+    // ==================== EVENT DELEGATION & BOOTSTRAP ====================
+    function attachGlobalListeners() {
+      // Brand home reset
+      document.getElementById("brandHomeBtn").addEventListener("click", () => {
+        resetAllFilters();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+
+      // Flagship Brand Spotlight click
+      const spotEl = document.getElementById("spotlightBrands");
+      if (spotEl) {
+        spotEl.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-spotlight-brand]");
+          if (!b) return;
+          const brand = b.dataset.spotlightBrand;
+          state.wishlistOnly = false;
+          state.category = "All";
+          state.selectedBrands.clear();
+          state.selectedBrands.add(brand);
+          state.page = 1;
+          renderCategoryStrip();
+          renderBrandFilters();
+          renderProductGrid();
+          attachImageFallbacks();
+          document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
+          showToast(`Showing exclusive ${brand} collection`, "info");
+        });
+      }
+
+      // Category Strip
+      document.getElementById("categoryStrip").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cat]");
+        if (!btn) return;
+        state.wishlistOnly = false;
+        state.category = btn.dataset.cat;
+        state.page = 1;
+        renderCategoryStrip();
+        renderProductGrid();
+      });
+
+      // Hero category shortcuts & controls
+      document.getElementById("heroSection").addEventListener("click", (e) => {
+        const catBtn = e.target.closest("[data-hero-cat]");
+        if (catBtn) {
+          state.wishlistOnly = false;
+          state.category = catBtn.dataset.heroCat;
+          renderCategoryStrip();
+          renderProductGrid();
+          document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
+        }
+        const dot = e.target.closest("[data-dot]");
+        if (dot) setHeroSlide(Number(dot.dataset.dot));
+      });
+      document.getElementById("heroPrev").addEventListener("click", () => setHeroSlide(state.heroIndex - 1));
+      document.getElementById("heroNext").addEventListener("click", () => setHeroSlide(state.heroIndex + 1));
+
+      // Flash deals click
+      document.getElementById("flashDealsGrid").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-open-product]");
+        if (card) openProductModal(card.dataset.openProduct);
+      });
+
+      // Product Grid click delegation
+      document.getElementById("productGrid").addEventListener("click", (e) => {
+        const wishBtn = e.target.closest("[data-toggle-wish]");
+        if (wishBtn) {
+          e.stopPropagation();
+          toggleWishlist(wishBtn.dataset.toggleWish);
+          return;
+        }
+        const cartBtn = e.target.closest("[data-quick-cart]");
+        if (cartBtn) {
+          e.stopPropagation();
+          addToCart(cartBtn.dataset.quickCart);
+          return;
+        }
+        const openEl = e.target.closest("[data-open-product]");
+        if (openEl) openProductModal(openEl.dataset.openProduct);
+      });
+
+      // Search & Autocomplete
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      searchInput.addEventListener("input", () => {
+        const val = searchInput.value;
+        clearSearchBtn.classList.toggle("hidden", !val);
+        renderSearchDropdown(val);
+      });
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.search = "";
+        clearSearchBtn.classList.add("hidden");
+        document.getElementById("searchDropdown").classList.add("hidden");
+        renderProductGrid();
+      });
+      document.getElementById("searchForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.search = searchInput.value;
+        state.page = 1;
+        state.wishlistOnly = false;
+        document.getElementById("searchDropdown").classList.add("hidden");
+        renderProductGrid();
+      });
+      document.getElementById("searchDropdown").addEventListener("click", (e) => {
+        const item = e.target.closest("[data-suggest-id]");
+        if (!item) return;
+        document.getElementById("searchDropdown").classList.add("hidden");
+        openProductModal(item.dataset.suggestId);
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#searchForm") && !e.target.closest("#searchDropdown")) {
+          document.getElementById("searchDropdown").classList.add("hidden");
+        }
+      });
+
+      // Sidebar Filters
+      document.getElementById("mobileFilterToggle").addEventListener("click", () => {
+        document.getElementById("filterSidebar").classList.toggle("hidden");
+      });
+      document.getElementById("priceRange").addEventListener("input", (e) => {
+        state.maxPrice = Number(e.target.value);
+        document.getElementById("priceRangeLabel").textContent = formatINR(state.maxPrice);
+        renderProductGrid();
+      });
+      document.getElementById("assuredFilter").addEventListener("change", (e) => {
+        state.assuredOnly = e.target.checked;
+        renderProductGrid();
+      });
+      document.querySelectorAll('input[name="minRating"]').forEach((r) => {
+        r.addEventListener("change", (e) => {
+          state.minRating = Number(e.target.value);
+          renderProductGrid();
+        });
+      });
+      document.getElementById("brandFilterList").addEventListener("change", (e) => {
+        if (!e.target.classList.contains("brand-checkbox")) return;
+        const b = e.target.dataset.brand;
+        if (e.target.checked) state.selectedBrands.add(b);
+        else state.selectedBrands.delete(b);
+        renderProductGrid();
+      });
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        state.sort = e.target.value;
+        state.page = 1;
+        renderProductGrid();
+      });
+      document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
+      document.getElementById("emptyResetBtn").addEventListener("click", resetAllFilters);
+
+      // Active Filter Chips removal
+      document.getElementById("activeFilterChips").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-remove-chip]");
+        if (!btn) return;
+        const key = btn.dataset.removeChip;
+        if (key === "wishlist") state.wishlistOnly = false;
+        else if (key === "category") state.category = "All";
+        else if (key === "search") { state.search = ""; searchInput.value = ""; clearSearchBtn.classList.add("hidden"); }
+        else if (key === "price") { state.maxPrice = 210000; document.getElementById("priceRange").value = 210000; document.getElementById("priceRangeLabel").textContent = formatINR(210000); }
+        else if (key === "rating") { state.minRating = 0; document.querySelector('input[name="minRating"][value="0"]').checked = true; }
+        else if (key === "assured") { state.assuredOnly = false; document.getElementById("assuredFilter").checked = false; }
+        else if (key.startsWith("brand:")) state.selectedBrands.delete(key.slice(6));
+        renderCategoryStrip();
+        renderBrandFilters();
+        renderProductGrid();
+      });
+
+      // Header Buttons
+      document.getElementById("cartBtn").addEventListener("click", openCartDrawer);
+      document.getElementById("closeCartDrawer").addEventListener("click", closeCartDrawer);
+      document.getElementById("cartDrawerOverlay").addEventListener("click", (e) => {
+        if (e.target.id === "cartDrawerOverlay") closeCartDrawer();
+      });
+
+      document.getElementById("wishlistBtn").addEventListener("click", () => {
+        state.wishlistOnly = !state.wishlistOnly;
+        renderCategoryStrip();
+        renderProductGrid();
+        showToast(state.wishlistOnly ? "Showing your Wishlist" : "Showing full catalog");
+      });
+
+      document.getElementById("accountBtn").addEventListener("click", () => {
+        if (state.user) openOrdersModal();
+        else openAuthModal("login");
+      });
+      document.getElementById("ordersBtn").addEventListener("click", openOrdersModal);
+
+      // Modal close buttons
+      document.getElementById("closeProductModal").addEventListener("click", closeProductModal);
+      document.getElementById("productModal").addEventListener("click", (e) => { if (e.target.id === "productModal") closeProductModal(); });
+      document.getElementById("closeAuthModal").addEventListener("click", closeAuthModal);
+      document.getElementById("authModal").addEventListener("click", (e) => { if (e.target.id === "authModal") closeAuthModal(); });
+      document.getElementById("closeCheckoutModal").addEventListener("click", closeCheckoutModal);
+      document.getElementById("closeOrdersModal").addEventListener("click", closeOrdersModal);
+      document.getElementById("ordersModal").addEventListener("click", (e) => { if (e.target.id === "ordersModal") closeOrdersModal(); });
+
+      // Location Modal
+      document.getElementById("locationBtn").addEventListener("click", () => {
+        document.getElementById("locationCityInput").value = state.location.city;
+        document.getElementById("locationPinInput").value = state.location.pincode;
+        document.getElementById("locationModal").classList.remove("hidden");
+      });
+      document.getElementById("closeLocationModal").addEventListener("click", () => {
+        document.getElementById("locationModal").classList.add("hidden");
+      });
+      document.getElementById("locationForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.location.city = document.getElementById("locationCityInput").value.trim() || "Mumbai";
+        state.location.pincode = document.getElementById("locationPinInput").value.trim() || "400091";
+        savePersistedState();
+        renderHeaderBadges();
+        document.getElementById("locationModal").classList.add("hidden");
+        showToast(`Delivery location updated to ${state.location.city} ${state.location.pincode}`, "success");
+      });
+
+      // Auth Tabs & Forms
+      document.getElementById("tabLogin").addEventListener("click", () => switchAuthTab("login"));
+      document.getElementById("tabRegister").addEventListener("click", () => switchAuthTab("register"));
+      document.getElementById("fillDemoBtn").addEventListener("click", () => {
+        document.getElementById("loginEmail").value = "demo@shopkart.in";
+        document.getElementById("loginPassword").value = "CodeAlpha@123";
+        document.getElementById("loginForm").requestSubmit();
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value.toLowerCase().trim();
+        const pass = document.getElementById("loginPassword").value;
+        const found = state.usersDb.find((u) => u.email === email && u.password === pass);
+        const errEl = document.getElementById("authError");
+        if (!found) {
+          errEl.textContent = "Invalid email or password. Try One-Click Demo Login below!";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        state.user = { name: found.name, email: found.email, phone: found.phone, city: found.city, pincode: found.pincode };
+        savePersistedState();
+        renderHeaderBadges();
+        closeAuthModal();
+        showToast(`Welcome back, ${state.user.name}!`, "success");
+      });
+
+      document.getElementById("registerForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("regName").value.trim();
+        const email = document.getElementById("regEmail").value.toLowerCase().trim();
+        const phone = document.getElementById("regPhone").value.trim();
+        const pincode = document.getElementById("regPincode").value.trim() || "400091";
+        const password = document.getElementById("regPassword").value;
+        const errEl = document.getElementById("authError");
+        if (state.usersDb.some((u) => u.email === email)) {
+          errEl.textContent = "An account with this email already exists. Please sign in.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        const newUser = { name, email, password, phone, city: state.location.city, pincode };
+        state.usersDb.push(newUser);
+        state.user = { name, email, phone, city: state.location.city, pincode };
+        savePersistedState();
+        renderHeaderBadges();
+        closeAuthModal();
+        showToast(`Account created! Welcome to ShopKart, ${name}`, "success");
+      });
+    }
+
+
+    // ==================== PAGINATION, LIVE DUMMYJSON API & CSV/JSON IMPORTER ====================
+    function attachImageFallbacks(rootEl) {
+      (rootEl || document).querySelectorAll("img.catalog-img").forEach((img) => {
+        if (img.dataset.fbBound) return;
+        img.dataset.fbBound = "1";
+        img.addEventListener("error", () => {
+          if (img.dataset.fallback && img.src !== img.dataset.fallback) {
+            img.src = img.dataset.fallback;
+          }
+        });
+      });
+    }
+
+    function renderPaginationBar(totalItems, totalPages) {
+      const bar = document.getElementById("paginationBar");
+      const info = document.getElementById("paginationInfo");
+      const controls = document.getElementById("paginationControls");
+      if (totalPages <= 1) {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+      const start = (state.page - 1) * state.pageSize + 1;
+      const end = Math.min(totalItems, state.page * state.pageSize);
+      info.textContent = `Showing ${start}–${end} of ${totalItems.toLocaleString("en-IN")} products (Page ${state.page} of ${totalPages})`;
+
+      const btns = [];
+      btns.push(`<button type="button" data-page="${state.page - 1}" ${state.page <= 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold ${state.page <= 1 ? "text-slate-300 cursor-not-allowed" : "text-slate-700 hover:bg-slate-100"}">Prev</button>`);
+      const maxButtons = 5;
+      let pStart = Math.max(1, state.page - 2);
+      let pEnd = Math.min(totalPages, pStart + maxButtons - 1);
+      if (pEnd - pStart < maxButtons - 1) pStart = Math.max(1, pEnd - maxButtons + 1);
+      for (let i = pStart; i <= pEnd; i++) {
+        btns.push(`<button type="button" data-page="${i}" class="w-8 h-8 rounded-lg text-xs font-extrabold transition ${i === state.page ? "bg-blue-600 text-white" : "border border-slate-200 text-slate-700 hover:bg-slate-100"}">${i}</button>`);
+      }
+      btns.push(`<button type="button" data-page="${state.page + 1}" ${state.page >= totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold ${state.page >= totalPages ? "text-slate-300 cursor-not-allowed" : "text-slate-700 hover:bg-slate-100"}">Next</button>`);
+      controls.innerHTML = btns.join("");
+    }
+
+    async function loadLiveDummyJsonCatalogue(silent = true) {
+      const badge = document.getElementById("catalogSyncBadge");
+      const statusEl = document.getElementById("apiSyncStatusText");
+      if (badge) badge.textContent = "Syncing Live API...";
+      if (statusEl) statusEl.textContent = "Fetching https://dummyjson.com/products?limit=0 ...";
+      try {
+        const res = await fetch("https://dummyjson.com/products?limit=0");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const apiProducts = Array.isArray(data.products) ? data.products : [];
+        const existingIds = new Set(PRODUCTS.map((p) => p.id));
+        let added = 0;
+
+        apiProducts.forEach((p) => {
+          const id = 1000 + Number(p.id);
+          if (existingIds.has(id)) return;
+          const sellingPrice = Math.max(99, Math.round(Number(p.price || 10) * 85));
+          const disc = Math.min(85, Math.max(5, Math.round(Number(p.discountPercentage || 12))));
+          const mrp = Math.round(sellingPrice / (1 - disc / 100));
+          const cat = DUMMYJSON_DOMAIN_MAP[p.category] || "Accessories & Smart Home";
+          const subLabel = String(p.category || "Standard").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+          PRODUCTS.push({
+            id,
+            title: p.title || "Marketplace Product",
+            brand: p.brand || "ShopKart Select",
+            category: cat,
+            price: sellingPrice,
+            mrp,
+            rating: Number((p.rating || 4.2).toFixed(1)),
+            reviewCount: Math.max(35, (Array.isArray(p.reviews) ? p.reviews.length : 3) * 145 + (p.id * 19) % 800),
+            assured: Number(p.rating || 4) >= 3.8,
+            dealTag: disc >= 15 ? `${disc}% Off` : "Live Deal",
+            deliveryText: sellingPrice >= 499 ? "Free delivery by Tomorrow" : "Fast delivery by Tomorrow",
+            stock: p.stock || 20,
+            seller: `${p.brand || "RetailNet"} Authorized`,
+            image: p.thumbnail || (Array.isArray(p.images) && p.images[0]) || getFallbackImage(cat),
+            variants: [subLabel],
+            highlights: [
+              p.warrantyInformation || "1 Year Brand Warranty",
+              p.shippingInformation || "Express Fulfilled Dispatch",
+              p.returnPolicy || "7 Days Easy Replacement",
+              `Category: ${subLabel}`
+            ],
+            specs: {
+              "Brand": p.brand || "ShopKart Select",
+              "Domain": cat,
+              "Sub-Category": subLabel,
+              "Availability": p.availabilityStatus || "In Stock",
+              "SKU": p.sku || `DJ-${p.id}`
+            },
+            description: p.description || "Verified multi-domain product synced live from DummyJSON API."
+          });
+          existingIds.add(id);
+          added++;
+        });
+
+        state.apiSynced = true;
+        state.apiCount = apiProducts.length;
+        if (badge) badge.textContent = `Live Catalog (${PRODUCTS.length})`;
+        if (statusEl) statusEl.textContent = `✓ Synced ${apiProducts.length} live products (${PRODUCTS.length} total in catalog)!`;
+        renderBrandFilters();
+        renderFlashDeals();
+        renderProductGrid();
+        attachImageFallbacks();
+        if (!silent) showToast(`Loaded ${added > 0 ? added + " new" : apiProducts.length} live DummyJSON products!`, "success");
+      } catch (err) {
+        if (badge) badge.textContent = `Catalog (${PRODUCTS.length}) · Import`;
+        if (statusEl) statusEl.textContent = "Live API unreachable right now — using built-in 32 flagship products. You can also import a local CSV/JSON file below.";
+        if (!silent) showToast("Could not reach DummyJSON API; showing built-in catalog", "error");
+      }
+    }
+
+    function parseSimpleCsvLine(line) {
+      const out = [];
+      let cur = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          out.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function parsePriceNum(val) {
+      const cleaned = String(val || "").replace(/[^\d.]/g, "");
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) && num > 0 ? Math.round(num) : 0;
+    }
+
+    function importDatasetRecords(records) {
+      const existingIds = new Set(PRODUCTS.map((p) => p.id));
+      let nextId = 5000 + PRODUCTS.length;
+      let added = 0;
+
+      records.slice(0, 3000).forEach((r) => {
+        const title = r.title || r.name || r.product_name || r["Product Title"] || "";
+        if (!title) return;
+        const sell = parsePriceNum(r.sellingPriceINR || r.price || r.discount_price || r.discounted_price || r.Price);
+        const mrpRaw = parsePriceNum(r.mrpINR || r.mrp || r.actual_price || r.Mrp);
+        const price = sell || mrpRaw || 999;
+        const mrp = Math.max(price, mrpRaw || Math.round(price * 1.2));
+        const rawDomain = r.domain || r.category || r.main_category || r.Category || "Accessories & Smart Home";
+        const cat = CATEGORIES.some((c) => c.id === rawDomain) ? rawDomain : (DUMMYJSON_DOMAIN_MAP[String(rawDomain).toLowerCase()] || "Accessories & Smart Home");
+        const img = r.thumbnail || r.image || r["Image Url"] || getFallbackImage(cat);
+        const ratingNum = parseFloat(r.rating || r.ratings || 4.3);
+        const rating = Number.isFinite(ratingNum) ? Math.min(5, Math.max(1, Number(ratingNum.toFixed(1)))) : 4.3;
+        const revCount = parsePriceNum(r.reviewCount || r.ratingCount || r.no_of_ratings || r.rating_count) || 120;
+
+        while (existingIds.has(nextId)) nextId++;
+        PRODUCTS.push({
+          id: nextId,
+          title: String(title).trim(),
+          brand: String(r.brand || r.Brand || String(title).trim().split(" ")[0] || "Marketplace").slice(0, 24),
+          category: cat,
+          price,
+          mrp,
+          rating,
+          reviewCount: revCount,
+          assured: rating >= 4.0,
+          dealTag: mrp > price ? `${Math.round(((mrp - price) / mrp) * 100)}% Off` : "Imported",
+          deliveryText: "Free delivery by Tomorrow",
+          stock: Number(r.stock) || 25,
+          seller: "Marketplace Verified Seller",
+          image: String(img).startsWith("http") || String(img).startsWith("data:") ? img : getFallbackImage(cat),
+          variants: [r.subCategory || r.sub_category || "Standard"],
+          highlights: [r.about_product || r.description || `Imported from ${rawDomain} dataset`, "7 Days Easy Replacement"],
+          specs: { "Source Domain": String(rawDomain), "Sub-Category": String(r.subCategory || r.sub_category || "General") },
+          description: String(r.description || r.about_product || `${title} — imported catalog listing.`).slice(0, 320)
+        });
+        existingIds.add(nextId);
+        nextId++;
+        added++;
+      });
+
+      state.page = 1;
+      document.getElementById("catalogSyncBadge").textContent = `Live Catalog (${PRODUCTS.length})`;
+      renderBrandFilters();
+      renderFlashDeals();
+      renderProductGrid();
+      attachImageFallbacks();
+      return added;
+    }
+
+    function wireCatalogAndPaginationEvents() {
+      document.getElementById("paginationControls").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-page]");
+        if (!btn || btn.disabled) return;
+        state.page = Number(btn.dataset.page);
+        renderProductGrid();
+        attachImageFallbacks();
+        document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
+      });
+
+      const openBtn = document.getElementById("openCatalogModalBtn");
+      const closeBtn = document.getElementById("closeCatalogModal");
+      const modal = document.getElementById("catalogDataModal");
+      openBtn.addEventListener("click", () => {
+        modal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+      });
+      closeBtn.addEventListener("click", () => {
+        modal.classList.add("hidden");
+        document.body.style.overflow = "";
+      });
+      modal.addEventListener("click", (e) => {
+        if (e.target.id === "catalogDataModal") {
+          modal.classList.add("hidden");
+          document.body.style.overflow = "";
+        }
+      });
+
+      document.getElementById("syncDummyJsonBtn").addEventListener("click", () => loadLiveDummyJsonCatalogue(false));
+
+      document.getElementById("datasetFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const statusEl = document.getElementById("importFileStatus");
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || "");
+            let records = [];
+            if (file.name.toLowerCase().endsWith(".json")) {
+              const parsed = JSON.parse(text);
+              records = Array.isArray(parsed) ? parsed : (parsed.products || []);
+            } else {
+              const lines = text.split(/\r?\n/).filter((l) => l.trim());
+              if (lines.length > 1) {
+                const headers = parseSimpleCsvLine(lines[0]);
+                for (let i = 1; i < Math.min(lines.length, 3001); i++) {
+                  const cols = parseSimpleCsvLine(lines[i]);
+                  const obj = {};
+                  headers.forEach((h, idx) => { obj[h] = cols[idx] || ""; });
+                  records.push(obj);
+                }
+              }
+            }
+            const added = importDatasetRecords(records);
+            statusEl.textContent = `✓ Imported ${added.toLocaleString("en-IN")} products from ${file.name}! Total catalog: ${PRODUCTS.length.toLocaleString("en-IN")} items.`;
+            statusEl.className = "font-bold text-emerald-700";
+            statusEl.classList.remove("hidden");
+            showToast(`Imported ${added} products from ${file.name}!`, "success");
+          } catch (err) {
+            statusEl.textContent = "Could not parse file. Please upload a valid CSV or JSON catalog file.";
+            statusEl.className = "font-bold text-rose-600";
+            statusEl.classList.remove("hidden");
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadPersistedState();
+      renderHeaderBadges();
+      renderCategoryStrip();
+      renderBrandFilters();
+      renderFlashDeals();
+      renderProductGrid();
+      attachImageFallbacks();
+      attachGlobalListeners();
+      wireCatalogAndPaginationEvents();
+      startTimers();
+      lucide.createIcons();
+      loadLiveDummyJsonCatalogue(true);
+    });
+  </script>
+</body>
+</html>
