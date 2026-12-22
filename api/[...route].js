@@ -439,7 +439,7 @@ module.exports = async function handler(req, res) {
       else if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
       else if (sort === 'discount') filtered.sort((a, b) => ((b.mrp - b.price) / Math.max(1, b.mrp)) - ((a.mrp - a.price) / Math.max(1, a.mrp)));
       const page = Math.max(1, Number(params.get('page')) || 1);
-      const limit = Math.max(1, Math.min(200, Number(params.get('limit')) || 250));
+      const limit = Math.max(1, Math.min(500, Number(params.get('limit')) || 250));
       const start = (page - 1) * limit;
       return send(res, 200, {
         products: filtered.slice(start, start + limit),
