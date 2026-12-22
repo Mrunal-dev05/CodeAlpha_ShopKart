@@ -1,1 +1,9 @@
--e "node_modules/\n.env\ndatabase/shopkart.db" 
+node_modules/
+.env
+.env.local
+.env.*.local
+.vercel/
+database/shopkart.db
+__pycache__/
+*.py[cod]
+.DS_Store
