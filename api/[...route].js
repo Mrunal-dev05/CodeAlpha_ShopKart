@@ -33,6 +33,7 @@ function send(res, status, payload) {
 
 async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string') return JSON.parse(req.body);
   const chunks = [];
   for await (const chunk of req) chunks.push(Buffer.from(chunk));
   if (!chunks.length) return {};
@@ -108,7 +109,7 @@ function cleanCart(items) {
 function issueToken(user) {
   const key = process.env.JWT_SECRET || process.env.BLOB_READ_WRITE_TOKEN;
   if (!key) throw new Error('Authentication signing key is not configured.');
-  return jwt.sign({ sub: user.id, email: user.email }, key, { expiresIn: '7d', issuer: 'shopkart' });
+  return jwt.sign({ sub: user.id, email: user.email, name: user.name }, key, { expiresIn: '7d', issuer: 'shopkart' });
 }
 
 function authenticate(req) {
